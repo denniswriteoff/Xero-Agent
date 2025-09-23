@@ -1,0 +1,26 @@
+[
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "My name is Pavlo"
+      }
+    ],
+    "id": "PmwFiMb7XKL5hRz2",
+    "role": "user"
+  },
+  {
+    "id": "",
+    "role": "assistant",
+    "parts": [
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "Nice to meet you, Pavlo! I'm here to help you with your QuickBooks data and financial reporting needs. I can assist you with:\n\n- Fetching Profit and Loss reports for specific date ranges\n- Retrieving expense data from your QuickBooks account\n- Creating dashboard widgets with charts to visualize your financial data\n\nWhat would you like to work on today? Feel free to ask me about your financial data or request any specific reports you need.",
+        "state": "done"
+      }
+    ]
+  }
+]

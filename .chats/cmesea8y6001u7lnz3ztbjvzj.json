@@ -1,0 +1,26 @@
+[
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "Hi"
+      }
+    ],
+    "id": "7KTpMUlBQGXKIZL7",
+    "role": "user"
+  },
+  {
+    "id": "",
+    "role": "assistant",
+    "parts": [
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "Hello! I'm here to help you with your QuickBooks data and dashboard needs. I can assist you with:\n\n- Fetching Profit and Loss reports for specific date ranges\n- Getting aggregated expense data \n- Creating dashboard widgets with charts (line, bar, or pie charts)\n\nWhat would you like to work on today?",
+        "state": "done"
+      }
+    ]
+  }
+]

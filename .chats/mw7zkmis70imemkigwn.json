@@ -1,0 +1,46 @@
+[
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "I'll help you add 13 and 18 using the `sum` function."
+      }
+    ],
+    "id": "OCd8QHXzoSHu9vpg",
+    "role": "user"
+  },
+  {
+    "id": "",
+    "role": "assistant",
+    "parts": [
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "I'll help you use the `sum` function to add 13 and 18. I'll invoke the function with these two numbers:",
+        "state": "done"
+      },
+      {
+        "type": "tool-sum",
+        "toolCallId": "toolu_01WhNVG9YtTAAJhsJxmkkCjW",
+        "state": "output-available",
+        "input": {
+          "a": 13,
+          "b": 18
+        },
+        "output": {
+          "total": 31
+        }
+      },
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "The sum of 13 and 18 is 31. I used the `sum` function by providing the two numbers as parameters `a` and `b`, and the function returned the result of the addition.",
+        "state": "done"
+      }
+    ]
+  }
+]

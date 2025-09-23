@@ -1,0 +1,666 @@
+GET /v3/company/9341455220240550/query?query=select * from estimate&minorversion=75
+
+{
+ "QueryResponse": {
+  "Estimate": [
+   {
+    "domain": "QBO",
+    "sparse": false,
+    "Id": "145",
+    "SyncToken": "0",
+    "MetaData": {
+     "CreateTime": "2025-08-28T03:01:02-07:00",
+     "LastUpdatedTime": "2025-08-28T03:01:12-07:00"
+    },
+    "CustomField": [],
+    "DocNumber": "1001",
+    "TxnDate": "2025-08-28",
+    "CurrencyRef": {
+     "value": "USD",
+     "name": "United States Dollar"
+    },
+    "TxnStatus": "Pending",
+    "Line": [
+     {
+      "Id": "1",
+      "LineNum": 1,
+      "Description": "Concrete for fountain installation",
+      "Amount": 50,
+      "DetailType": "SalesItemLineDetail",
+      "SalesItemLineDetail": {
+       "ItemRef": {
+        "value": "3",
+        "name": "Concrete"
+       },
+       "UnitPrice": 50,
+       "Qty": 1,
+       "ItemAccountRef": {
+        "value": "48",
+        "name": "Landscaping Services:Job Materials:Fountains and Garden Lighting"
+       },
+       "TaxCodeRef": {
+        "value": "TAX"
+       }
+      },
+      "CustomExtensions": []
+     },
+     {
+      "Amount": 50,
+      "DetailType": "SubTotalLineDetail",
+      "SubTotalLineDetail": {}
+     }
+    ],
+    "TxnTaxDetail": {
+     "TotalTax": 0
+    },
+    "CustomerRef": {
+     "value": "2",
+     "name": "Bill's Windsurf Shop"
+    },
+    "BillAddr": {
+     "Id": "3",
+     "Line1": "12 Ocean Dr.",
+     "City": "Half Moon Bay",
+     "CountrySubDivisionCode": "CA",
+     "PostalCode": "94213",
+     "Lat": "37.4307072",
+     "Long": "-122.4295234"
+    },
+    "FreeFormAddress": false,
+    "TotalAmt": 50,
+    "ApplyTaxAfterDiscount": false,
+    "PrintStatus": "NeedToPrint",
+    "EmailStatus": "EmailSent",
+    "BillEmail": {
+     "Address": "Surf@Intuit.com"
+    },
+    "DeliveryInfo": {
+     "DeliveryType": "Email",
+     "DeliveryTime": "2025-08-28T03:01:12-07:00"
+    }
+  ],
+  "startPosition": 1,
+  "maxResults": 5
+ },
+ "time": "2025-08-28T03:02:42.179-07:00"
+}
+
+where TxnStatus = 'Pending'
+
+GET /v3/company/9341455220240550/query?query=select * from Invoice&minorversion=75
+
+{
+  "QueryResponse": {
+    "startPosition": 1, 
+    "totalCount": 1, 
+    "maxResults": 1, 
+    "Invoice": [
+      {
+        "TxnDate": "2015-07-24", 
+        "domain": "QBO", 
+        "PrintStatus": "NeedToPrint", 
+        "TotalAmt": 150.0, 
+        "Line": [
+          {
+            "LineNum": 1, 
+            "Amount": 150.0, 
+            "SalesItemLineDetail": {
+              "TaxCodeRef": {
+                "value": "NON"
+              }, 
+              "ItemRef": {
+                "name": "Services", 
+                "value": "1"
+              }
+            }, 
+            "Id": "1", 
+            "DetailType": "SalesItemLineDetail"
+          }, 
+          {
+            "DetailType": "SubTotalLineDetail", 
+            "Amount": 150.0, 
+            "SubTotalLineDetail": {}
+          }
+        ], 
+        "DueDate": "2015-08-23", 
+        "ApplyTaxAfterDiscount": false, 
+        "DocNumber": "1070", 
+        "sparse": false, 
+        "ProjectRef": {
+          "value": "39298034"
+        }, 
+        "Deposit": 0, 
+        "Balance": 150.0, 
+        "CustomerRef": {
+          "name": "Amy's Bird Sanctuary", 
+          "value": "1"
+        }, 
+        "TxnTaxDetail": {
+          "TotalTax": 0
+        }, 
+        "SyncToken": "0", 
+        "LinkedTxn": [], 
+        "ShipAddr": {
+          "City": "Bayshore", 
+          "Line1": "4581 Finch St.", 
+          "PostalCode": "94326", 
+          "Lat": "INVALID", 
+          "Long": "INVALID", 
+          "CountrySubDivisionCode": "CA", 
+          "Id": "109"
+        }, 
+        "EmailStatus": "NotSet", 
+        "BillAddr": {
+          "City": "Bayshore", 
+          "Line1": "4581 Finch St.", 
+          "PostalCode": "94326", 
+          "Lat": "INVALID", 
+          "Long": "INVALID", 
+          "CountrySubDivisionCode": "CA", 
+          "Id": "2"
+        }, 
+        "MetaData": {
+          "CreateTime": "2015-07-24T10:35:08-07:00", 
+          "LastUpdatedTime": "2015-07-24T10:35:08-07:00"
+        }, 
+        "CustomField": [
+          {
+            "DefinitionId": "1", 
+            "Type": "StringType", 
+            "Name": "Crew #"
+          }
+        ], 
+        "Id": "239"
+      }
+    ]
+  }, 
+  "time": "2015-07-24T10:38:50.01-07:00"
+}
+
+if balance is 0,
+
+GET /v3/company/9341455220240550/query?query=Select * from Payment&minorversion=75
+
+{
+ "QueryResponse": {
+  "Payment": [
+   {
+    "CustomerRef": {
+     "value": "8",
+     "name": "0969 Ocean View Road"
+    },
+    "DepositToAccountRef": {
+     "value": "4"
+    },
+    "TotalAmt": 387,
+    "UnappliedAmt": 0,
+    "ProcessPayment": false,
+    "domain": "QBO",
+    "sparse": false,
+    "Id": "128",
+    "SyncToken": "0",
+    "MetaData": {
+     "CreateTime": "2025-07-27T13:13:33-07:00",
+     "LastUpdatedTime": "2025-07-27T13:13:33-07:00"
+    },
+    "TxnDate": "2025-07-27",
+    "CurrencyRef": {
+     "value": "USD",
+     "name": "United States Dollar"
+    },
+    "Line": [
+     {
+      "Amount": 387,
+      "LinkedTxn": [
+       {
+        "TxnId": "96",
+        "TxnType": "Invoice"
+       }
+      ],
+      "LineEx": {
+       "any": [
+        {
+         "name": "{http://schema.intuit.com/finance/v3}NameValue",
+         "declaredType": "com.intuit.schema.finance.v3.NameValue",
+         "scope": "javax.xml.bind.JAXBElement$GlobalScope",
+         "value": {
+          "Name": "txnId",
+          "Value": "96"
+         },
+         "nil": false,
+         "globalScope": true,
+         "typeSubstituted": false
+        },
+        {
+         "name": "{http://schema.intuit.com/finance/v3}NameValue",
+         "declaredType": "com.intuit.schema.finance.v3.NameValue",
+         "scope": "javax.xml.bind.JAXBElement$GlobalScope",
+         "value": {
+          "Name": "txnOpenBalance",
+          "Value": "387.00"
+         },
+         "nil": false,
+         "globalScope": true,
+         "typeSubstituted": false
+        },
+        {
+         "name": "{http://schema.intuit.com/finance/v3}NameValue",
+         "declaredType": "com.intuit.schema.finance.v3.NameValue",
+         "scope": "javax.xml.bind.JAXBElement$GlobalScope",
+         "value": {
+          "Name": "txnReferenceNumber",
+          "Value": "1031"
+         },
+         "nil": false,
+         "globalScope": true,
+         "typeSubstituted": false
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "startPosition": 1,
+  "maxResults": 16
+ },
+ "time": "2025-08-28T03:08:32.415-07:00"
+}
+
+GET /v3/company/9341455220240550/query?query=Select * from CreditMemo&minorversion=75
+
+{
+ "QueryResponse": {
+  "CreditMemo": [
+   {
+    "RemainingCredit": 0,
+    "domain": "QBO",
+    "sparse": false,
+    "Id": "73",
+    "SyncToken": "1",
+    "MetaData": {
+     "CreateTime": "2025-07-26T12:51:27-07:00",
+     "LastUpdatedTime": "2025-07-26T12:51:28-07:00"
+    },
+    "CustomField": [],
+    "DocNumber": "1026",
+    "TxnDate": "2025-07-10",
+    "CurrencyRef": {
+     "value": "USD",
+     "name": "United States Dollar"
+    },
+    "Line": [
+     {
+      "Id": "1",
+      "LineNum": 1,
+      "Description": "Pest Control Services",
+      "Amount": 100,
+      "DetailType": "SalesItemLineDetail",
+      "SalesItemLineDetail": {
+       "ItemRef": {
+        "value": "10",
+        "name": "Pest Control"
+       },
+       "UnitPrice": 100,
+       "Qty": 1,
+       "ItemAccountRef": {
+        "value": "54",
+        "name": "Pest Control Services"
+       },
+       "TaxCodeRef": {
+        "value": "NON"
+       }
+      },
+      "CustomExtensions": []
+     },
+     {
+      "Amount": 100,
+      "DetailType": "SubTotalLineDetail",
+      "SubTotalLineDetail": {}
+     }
+    ],
+    "TxnTaxDetail": {
+     "TotalTax": 0
+    },
+    "CustomerRef": {
+     "value": "1",
+     "name": "Amy's Bird Sanctuary"
+    },
+    "CustomerMemo": {
+     "value": "Thank you for your business and have a great day!"
+    },
+    "BillAddr": {
+     "Id": "79",
+     "Line1": "Amy Lauterbach",
+     "Line2": "Amy's Bird Sanctuary",
+     "Line3": "4581 Finch St.",
+     "Line4": "Bayshore, CA  94326",
+     "Lat": "INVALID",
+     "Long": "INVALID"
+    },
+    "ShipAddr": {
+     "Id": "2",
+     "Line1": "4581 Finch St.",
+     "City": "Bayshore",
+     "CountrySubDivisionCode": "CA",
+     "PostalCode": "94326",
+     "Lat": "INVALID",
+     "Long": "INVALID"
+    },
+    "FreeFormAddress": true,
+    "TotalAmt": 100,
+    "ApplyTaxAfterDiscount": false,
+    "PrintStatus": "NeedToPrint",
+    "EmailStatus": "NotSet",
+    "BillEmail": {
+     "Address": "Birds@Intuit.com"
+    },
+    "Balance": 0
+   }
+  ],
+  "startPosition": 1,
+  "maxResults": 1
+ },
+ "time": "2025-08-28T03:11:54.406-07:00"
+}
+
+GET /v3/company/9341455220240550/query?query=select * from RefundReceipt&minorversion=75
+
+{
+ "QueryResponse": {
+  "RefundReceipt": [
+   {
+    "domain": "QBO",
+    "sparse": false,
+    "Id": "66",
+    "SyncToken": "0",
+    "MetaData": {
+     "CreateTime": "2025-07-25T15:35:07-07:00",
+     "LastUpdatedTime": "2025-07-25T15:35:07-07:00"
+    },
+    "CustomField": [],
+    "DocNumber": "1020",
+    "TxnDate": "2025-07-25",
+    "CurrencyRef": {
+     "value": "USD",
+     "name": "United States Dollar"
+    },
+    "Line": [
+     {
+      "Id": "1",
+      "LineNum": 1,
+      "Description": "Refund - Pest control was ineffective",
+      "Amount": 87.5,
+      "DetailType": "SalesItemLineDetail",
+      "SalesItemLineDetail": {
+       "ItemRef": {
+        "value": "10",
+        "name": "Pest Control"
+       },
+       "UnitPrice": 35,
+       "Qty": 2.5,
+       "ItemAccountRef": {
+        "value": "54",
+        "name": "Pest Control Services"
+       },
+       "TaxCodeRef": {
+        "value": "NON"
+       }
+      },
+      "CustomExtensions": []
+     },
+     {
+      "Amount": 87.5,
+      "DetailType": "SubTotalLineDetail",
+      "SubTotalLineDetail": {}
+     }
+    ],
+    "TxnTaxDetail": {
+     "TotalTax": 0
+    },
+    "CustomerRef": {
+     "value": "15",
+     "name": "Pye's Cakes"
+    },
+    "CustomerMemo": {
+     "value": "Thank you for your business and have a great day!"
+    },
+    "BillAddr": {
+     "Id": "73",
+     "Line1": "Karen Pye",
+     "Line2": "Pye's Cakes",
+     "Line3": "350 Mountain View Dr.",
+     "Line4": "South Orange, NJ  07079",
+     "Lat": "40.7489277",
+     "Long": "-74.2609903"
+    },
+    "FreeFormAddress": false,
+    "TotalAmt": 87.5,
+    "ApplyTaxAfterDiscount": false,
+    "PrintStatus": "NotSet",
+    "BillEmail": {
+     "Address": "pyescakes@intuit.com"
+    },
+    "Balance": 0,
+    "PaymentMethodRef": {
+     "value": "2",
+     "name": "Check"
+    },
+    "DepositToAccountRef": {
+     "value": "35",
+     "name": "Checking"
+    }
+   }
+  ],
+  "startPosition": 1,
+  "maxResults": 1,
+  "totalCount": 1
+ },
+ "time": "2025-08-28T03:13:51.015-07:00"
+}
+
+GET /v3/company/9341455220240550/query?query=select * from SalesReceipt&minorversion=75
+
+{
+ "QueryResponse": {
+  "SalesReceipt": [
+   {
+    "domain": "QBO",
+    "sparse": false,
+    "Id": "47",
+    "SyncToken": "0",
+    "MetaData": {
+     "CreateTime": "2025-07-25T11:40:52-07:00",
+     "LastUpdatedTime": "2025-07-25T11:40:52-07:00"
+    },
+    "CustomField": [],
+    "DocNumber": "1014",
+    "TxnDate": "2025-07-23",
+    "CurrencyRef": {
+     "value": "USD",
+     "name": "United States Dollar"
+    },
+    "LinkedTxn": [
+     {
+      "TxnId": "62",
+      "TxnType": "Deposit"
+     }
+    ],
+    "Line": [
+     {
+      "Id": "1",
+      "LineNum": 1,
+      "Description": "Weekly Gardening Service",
+      "Amount": 140,
+      "DetailType": "SalesItemLineDetail",
+      "SalesItemLineDetail": {
+       "ItemRef": {
+        "value": "6",
+        "name": "Gardening"
+       },
+       "UnitPrice": 35,
+       "Qty": 4,
+       "ItemAccountRef": {
+        "value": "45",
+        "name": "Landscaping Services"
+       },
+       "TaxCodeRef": {
+        "value": "NON"
+       }
+      },
+      "CustomExtensions": []
+     },
+     {
+      "Amount": 140,
+      "DetailType": "SubTotalLineDetail",
+      "SubTotalLineDetail": {}
+     }
+    ],
+    "TxnTaxDetail": {
+     "TotalTax": 0
+    },
+    "CustomerRef": {
+     "value": "4",
+     "name": "Diego Rodriguez"
+    },
+    "CustomerMemo": {
+     "value": "Thank you for your business and have a great day!"
+    },
+    "BillAddr": {
+     "Id": "66",
+     "Line1": "Diego Rodriguez",
+     "Line2": "321 Channing",
+     "Line3": "Palo Alto, CA  94303",
+     "Lat": "37.4530553",
+     "Long": "-122.1178261"
+    },
+    "FreeFormAddress": false,
+    "TotalAmt": 140,
+    "ApplyTaxAfterDiscount": false,
+    "PrintStatus": "NotSet",
+    "EmailStatus": "NotSet",
+    "BillEmail": {
+     "Address": "Diego@Rodriguez.com"
+    },
+    "Balance": 0,
+    "DepositToAccountRef": {
+     "value": "4",
+     "name": "Undeposited Funds"
+    }
+   }
+    ],
+  "startPosition": 1,
+  "maxResults": 4
+ },
+ "time": "2025-08-28T03:14:39.790-07:00"
+}
+
+GET /v3/company/9341455220240550/query?query=Select * from ReimburseCharge&minorversion=75
+
+{
+ "QueryResponse": {
+  "ReimburseCharge": [
+   {
+    "CustomerRef": {
+     "value": "26",
+     "name": "Travis Waldron"
+    },
+    "HasBeenInvoiced": true,
+    "Amount": 103.55,
+    "domain": "QBO",
+    "sparse": false,
+    "Id": "26",
+    "SyncToken": "0",
+    "MetaData": {
+     "CreateTime": "2025-07-24T15:37:25-07:00",
+     "LastUpdatedTime": "2025-07-24T15:37:25-07:00"
+    },
+    "TxnDate": "2025-07-24",
+    "CurrencyRef": {
+     "value": "USD",
+     "name": "United States Dollar"
+    },
+    "PrivateNote": "Lumber",
+    "LinkedTxn": [
+     {
+      "TxnId": "27",
+      "TxnType": "Invoice"
+     }
+    ],
+    "Line": [
+     {
+      "Id": "1",
+      "LineNum": 1,
+      "Description": "Lumber",
+      "Amount": 103.55,
+      "LinkedTxn": [
+       {
+        "TxnId": "27",
+        "TxnType": "Invoice"
+       }
+      ],
+      "DetailType": "ReimburseLineDetail",
+      "ReimburseLineDetail": {
+       "ItemAccountRef": {
+        "value": "85",
+        "name": "Billable Expense Income"
+       },
+       "TaxCodeRef": {
+        "value": "NON"
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "startPosition": 1,
+  "maxResults": 1,
+  "totalCount": 1
+ },
+ "time": "2025-08-28T03:16:26.132-07:00"
+}
+
+GET /v3/company/9341455220240550/query?query=select * from TimeActivity where BillableStatus = 'Billable'&minorversion=75
+GET /v3/company/9341455220240550/query?query=select * from TimeActivity where BillableStatus = 'HasBeenBilled'&minorversion=75
+{
+ "QueryResponse": {
+  "TimeActivity": [
+   {
+    "TxnDate": "2025-07-24",
+    "NameOf": "Employee",
+    "EmployeeRef": {
+     "value": "54",
+     "name": "John Johnson"
+    },
+    "CustomerRef": {
+     "value": "1",
+     "name": "Amy's Bird Sanctuary"
+    },
+    "ItemRef": {
+     "value": "4",
+     "name": "Design"
+    },
+    "TimeChargeId": 52,
+    "BillableStatus": "Billable",
+    "Taxable": false,
+    "HourlyRate": 75,
+    "CostRate": 0,
+    "Hours": 5,
+    "Minutes": 0,
+    "Seconds": 0,
+    "Description": "Custom Design",
+    "domain": "QBO",
+    "sparse": false,
+    "Id": "3",
+    "SyncToken": "0",
+    "MetaData": {
+     "CreateTime": "2025-07-25T11:53:15-07:00",
+     "LastUpdatedTime": "2025-07-25T11:53:15-07:00"
+    }
+   }
+  ],
+  "startPosition": 1,
+  "maxResults": 1
+ },
+ "time": "2025-08-28T03:34:30.267-07:00"
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "add 13 + 18"
+      }
+    ],
+    "id": "LlnPOVLIlc9egsCg",
+    "role": "user"
+  },
+  {
+    "id": "AnnjHksg5I1tlUIB",
+    "role": "assistant",
+    "parts": [
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "I'll help you add 13 and 18 using the `sum` function.",
+        "state": "done"
+      },
+      {
+        "type": "tool-sum",
+        "toolCallId": "toolu_01BQmbvjKA8PvNkfWCrvuNMG",
+        "state": "output-available",
+        "input": {
+          "a": 13,
+          "b": 18
+        },
+        "output": {
+          "total": 31
+        }
+      },
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "The sum of 13 and 18 is 31.",
+        "state": "done"
+      }
+    ]
+  },
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "plus 67"
+      }
+    ],
+    "id": "BTbu8tdOF0d7JAyh",
+    "role": "user"
+  },
+  {
+    "id": "",
+    "role": "assistant",
+    "parts": [
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "I'll add 67 to the previous result of 31.",
+        "state": "done"
+      },
+      {
+        "type": "tool-sum",
+        "toolCallId": "toolu_01QSJ2t9wSpvfXLHWCSzHVSX",
+        "state": "output-available",
+        "input": {
+          "a": 31,
+          "b": 67
+        },
+        "output": {
+          "total": 98
+        }
+      },
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "The sum of 31 and 67 is 98.",
+        "state": "done"
+      }
+    ]
+  }
+]

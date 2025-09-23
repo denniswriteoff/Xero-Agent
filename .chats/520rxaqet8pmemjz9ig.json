@@ -1,0 +1,46 @@
+[
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "add 13 + 18"
+      }
+    ],
+    "id": "0iSS5uEobF9wP8cO",
+    "role": "user"
+  },
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "add 13 + 18"
+      }
+    ],
+    "id": "fMMQ1Io725R805Sd",
+    "role": "user"
+  },
+  {
+    "id": "",
+    "role": "assistant",
+    "parts": [
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "I'll help you add 13 and 18 using the `sum` function.",
+        "state": "done"
+      },
+      {
+        "type": "tool-sum",
+        "toolCallId": "toolu_01MToPE4bob7WFpGhuVGuZsM",
+        "state": "output-available",
+        "input": {
+          "a": 13,
+          "b": 18
+        },
+        "output": 31
+      }
+    ]
+  }
+]

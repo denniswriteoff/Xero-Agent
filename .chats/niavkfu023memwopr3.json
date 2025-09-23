@@ -1,0 +1,21 @@
+[
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "Run profit and loss for 2025-01-01 to today"
+      }
+    ],
+    "id": "yZnOr6vxKJy0nUGm",
+    "role": "user"
+  },
+  {
+    "id": "",
+    "role": "assistant",
+    "parts": [
+      {
+        "type": "step-start"
+      }
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "add 13 + 18"
+      }
+    ],
+    "id": "34g2Y7JJ4EnzJr2r",
+    "role": "user"
+  },
+  {
+    "id": "",
+    "role": "assistant",
+    "parts": []
+  }
+]

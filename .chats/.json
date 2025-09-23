@@ -1,0 +1,26 @@
+[
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "Hi!"
+      }
+    ],
+    "id": "bf7fBeLRn7uDPbKh",
+    "role": "user"
+  },
+  {
+    "id": "",
+    "role": "assistant",
+    "parts": [
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "Hello! I'm here to help you with your QuickBooks financial data and dashboard needs. I can assist you with:\n\n- Generating Profit and Loss reports for specific date ranges\n- Fetching expense data from your QuickBooks account\n- Creating dashboard widgets (charts and visualizations) to display your financial information\n\nWhat would you like to work on today? Feel free to ask me to pull specific financial reports or create visualizations for your data!",
+        "state": "done"
+      }
+    ]
+  }
+]

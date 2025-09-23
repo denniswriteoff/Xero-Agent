@@ -1,0 +1,46 @@
+[
+  {
+    "parts": [
+      {
+        "type": "text",
+        "text": "add 5 + 2"
+      }
+    ],
+    "id": "sSNnB9OmSF352Mmb",
+    "role": "user"
+  },
+  {
+    "id": "",
+    "role": "assistant",
+    "parts": [
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "I'll help you add 5 and 2 using the `sum` function.",
+        "state": "done"
+      },
+      {
+        "type": "tool-sum",
+        "toolCallId": "toolu_01LxfpGqj4b4PAts69bYDSZ6",
+        "state": "output-available",
+        "input": {
+          "a": 5,
+          "b": 2
+        },
+        "output": {
+          "total": 7
+        }
+      },
+      {
+        "type": "step-start"
+      },
+      {
+        "type": "text",
+        "text": "The result of adding 5 and 2 is 7.",
+        "state": "done"
+      }
+    ]
+  }
+]
