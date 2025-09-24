@@ -4,10 +4,12 @@ import { getXeroTokens, refreshXeroToken, createXeroClient } from './xero';
 /**
  * Creates an authenticated Xero API client for a specific user and tenant
  */
-export async function getXeroApiClient(userId: string, tenantId: string): Promise<any | null> {
+export async function getXeroApiClient(userId: string, tenantId: string): Promise<XeroClient | null> {
   try {
     const tokenRecord = await getXeroTokens(userId, tenantId);
     
+    console.log('Token record');
+    console.log(tokenRecord);
     if (!tokenRecord || Array.isArray(tokenRecord)) {
       console.error('No Xero token found for user and tenant');
       return null;
@@ -284,83 +286,42 @@ export async function getReports(userId: string, tenantId: string, reportName: s
   }
 }
 
-// Credit Notes
-export async function getCreditNotes(userId: string, tenantId: string, options: { page?: number; where?: string; order?: string } = {}) {
+export async function getProfitAndLossReport(userId: string, tenantId: string, options?: {
+  fromDate?: string;
+  toDate?: string;
+  periods?: number;
+  timeframe?: string;
+  trackingCategoryID?: string;
+  trackingCategoryID2?: string;
+  trackingOptionID?: string;
+  trackingOptionID2?: string;
+  standardLayout?: boolean;
+  paymentsOnly?: boolean;
+}) {
   const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.accountingApi.getCreditNotes(tenantId, undefined, options.where, options.order);
-    return response.body;
-  } catch (error) {
-    console.error('Error fetching credit notes:', error);
-    throw error;
+  if (!xero) {
+    throw new Error('Failed to create Xero API client');
   }
-}
-
-// Quotes
-export async function getQuotes(userId: string, tenantId: string, options: { page?: number; where?: string; order?: string } = {}) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
 
   try {
-    const response = await xero.accountingApi.getQuotes(tenantId, undefined, options.where, options.order);
-    return response.body;
-  } catch (error) {
-    console.error('Error fetching quotes:', error);
-    throw error;
-  }
-}
-
-// Tax Rates
-export async function getTaxRates(userId: string, tenantId: string, options: { where?: string; order?: string } = {}) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.accountingApi.getTaxRates(tenantId, options.where, options.order);
-    return response.body;
-  } catch (error) {
-    console.error('Error fetching tax rates:', error);
-    throw error;
-  }
-}
-
-// Payments
-export async function getPayments(userId: string, tenantId: string, options: { page?: number; where?: string; order?: string } = {}) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.accountingApi.getPayments(tenantId, undefined, options.where, options.order);
-    return response.body;
-  } catch (error) {
-    console.error('Error fetching payments:', error);
-    throw error;
-  }
-}
-
-// Contact Groups
-export async function getContactGroups(userId: string, tenantId: string, options: { where?: string; order?: string } = {}) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.accountingApi.getContactGroups(tenantId, options.where, options.order);
-    return response.body;
-  } catch (error) {
-    console.error('Error fetching contact groups:', error);
-    throw error;
-  }
-}
-
-// Reports - Profit and Loss
-export async function getProfitAndLossReport(userId: string, tenantId: string, options: { fromDate?: string; toDate?: string; periods?: number; timeframe?: string } = {}) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.accountingApi.getReportProfitAndLoss(tenantId, options.fromDate, options.toDate, options.periods, options.timeframe);
+    console.log('Getting profit and loss report');
+    console.log(options);
+    console.log(tenantId);
+    const response = await xero.accountingApi.getReportProfitAndLoss(
+      tenantId,
+      options?.fromDate,
+      options?.toDate,
+      options?.periods,
+      options?.timeframe as any,
+      options?.trackingCategoryID,
+      options?.trackingCategoryID2,
+      options?.trackingOptionID,
+      options?.trackingOptionID2,
+      options?.standardLayout,
+      options?.paymentsOnly
+    );
+    console.log('Profit and loss report response');
+    console.log(response.body);
     return response.body;
   } catch (error) {
     console.error('Error fetching profit and loss report:', error);
@@ -368,112 +329,37 @@ export async function getProfitAndLossReport(userId: string, tenantId: string, o
   }
 }
 
-// Reports - Trial Balance
-export async function getTrialBalanceReport(userId: string, tenantId: string, options: { date?: string; paymentsOnly?: boolean } = {}) {
+export async function getBalanceSheetReport(userId: string, tenantId: string, options?: {
+  date?: string;
+  periods?: number;
+  timeframe?: string;
+  trackingOptionID1?: string;
+  trackingOptionID2?: string;
+  standardLayout?: boolean;
+  paymentsOnly?: boolean;
+}) {
   const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.accountingApi.getReportTrialBalance(tenantId, options.date, options.paymentsOnly);
-    return response.body;
-  } catch (error) {
-    console.error('Error fetching trial balance report:', error);
-    throw error;
+  if (!xero) {
+    throw new Error('Failed to create Xero API client');
   }
-}
-
-// Reports - Balance Sheet
-export async function getBalanceSheetReport(userId: string, tenantId: string, options: { date?: string; periods?: number; timeframe?: string } = {}) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
 
   try {
-    const response = await xero.accountingApi.getReportBalanceSheet(tenantId, options.date, options.periods, options.timeframe);
+    const response = await xero.accountingApi.getReportBalanceSheet(
+      tenantId,
+      options?.date,
+      options?.periods,
+      options?.timeframe as any,
+      options?.trackingOptionID1,
+      options?.trackingOptionID2,
+      options?.standardLayout,
+      options?.paymentsOnly
+    );
+    xero.accountingApi.report(
+    console.log('Balance sheet report response');
+    console.log(response.body);
     return response.body;
   } catch (error) {
     console.error('Error fetching balance sheet report:', error);
-    throw error;
-  }
-}
-
-// Reports - Aged Receivables by Contact
-export async function getAgedReceivablesByContact(userId: string, tenantId: string, contactId: string, options: { date?: string; fromDate?: string; toDate?: string } = {}) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.accountingApi.getReportAgedReceivablesByContact(tenantId, contactId, options.date, options.fromDate, options.toDate);
-    return response.body;
-  } catch (error) {
-    console.error('Error fetching aged receivables report:', error);
-    throw error;
-  }
-}
-
-// Reports - Aged Payables by Contact
-export async function getAgedPayablesByContact(userId: string, tenantId: string, contactId: string, options: { date?: string; fromDate?: string; toDate?: string } = {}) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.accountingApi.getReportAgedPayablesByContact(tenantId, contactId, options.date, options.fromDate, options.toDate);
-    return response.body;
-  } catch (error) {
-    console.error('Error fetching aged payables report:', error);
-    throw error;
-  }
-}
-
-// Payroll API functions (Note: These require separate Payroll API access)
-export async function getPayrollEmployees(userId: string, tenantId: string, options: { where?: string; order?: string } = {}) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    // Note: This requires Payroll API which may need separate setup
-    const response = await xero.payrollAuApi?.getEmployees(tenantId, undefined, options.where, options.order);
-    return response?.body;
-  } catch (error) {
-    console.error('Error fetching payroll employees:', error);
-    throw error;
-  }
-}
-
-export async function getPayrollEmployeeLeave(userId: string, tenantId: string, employeeId: string) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.payrollAuApi?.getEmployeeLeaveRecords(tenantId, employeeId);
-    return response?.body;
-  } catch (error) {
-    console.error('Error fetching payroll employee leave:', error);
-    throw error;
-  }
-}
-
-export async function getPayrollEmployeeLeaveBalances(userId: string, tenantId: string, employeeId: string) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.payrollAuApi?.getEmployeeLeaveBalances(tenantId, employeeId);
-    return response?.body;
-  } catch (error) {
-    console.error('Error fetching payroll employee leave balances:', error);
-    throw error;
-  }
-}
-
-export async function getPayrollLeaveTypes(userId: string, tenantId: string) {
-  const xero = await getXeroApiClient(userId, tenantId);
-  if (!xero) throw new Error('Xero API client not available');
-
-  try {
-    const response = await xero.payrollAuApi?.getLeaveTypes(tenantId);
-    return response?.body;
-  } catch (error) {
-    console.error('Error fetching payroll leave types:', error);
     throw error;
   }
 }

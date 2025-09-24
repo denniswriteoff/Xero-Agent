@@ -27,7 +27,11 @@ import {
   XeroItemsTypedPart,
   XeroItemsResultPart,
   XeroBankTransactionsTypedPart,
-  XeroBankTransactionsResultPart
+  XeroBankTransactionsResultPart,
+  XeroProfitAndLossTypedPart,
+  XeroProfitAndLossResultPart,
+  XeroBalanceSheetTypedPart,
+  XeroBalanceSheetResultPart
 } from './components/fallback/xero-fallback';
 import RightPanelDashboard from './components/RightPanelDashboard';
 import logo from "/public/image.png"
@@ -533,6 +537,20 @@ function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, r
                       return;
                     }
 
+                    if (part?.type === 'tool-getXeroProfitAndLoss' && part.state !== 'output-available') {
+                      pushTool(`${m.id}-getXeroProfitAndLoss-${idx}`, m.role, (
+                        <XeroProfitAndLossTypedPart state={part.state} input={part.input} id={`${m.id}-getXeroProfitAndLoss-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
+                    if (part?.type === 'tool-getXeroBalanceSheet' && part.state !== 'output-available') {
+                      pushTool(`${m.id}-getXeroBalanceSheet-${idx}`, m.role, (
+                        <XeroBalanceSheetTypedPart state={part.state} input={part.input} id={`${m.id}-getXeroBalanceSheet-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
                     // generic tool result part: trackVehicle
                     if (part?.type === 'tool-trackVehicleTool' && part.state === 'output-available') {
                       pushTool(`${m.id}-tool-result-trackVehicle-${idx}`, m.role, (
@@ -619,6 +637,20 @@ function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, r
                     if (part?.type === 'tool-getXeroBankTransactions' && part.state === 'output-available') {
                       pushTool(`${m.id}-tool-result-getXeroBankTransactions-${idx}`, m.role, (
                         <XeroBankTransactionsResultPart output={part.output} id={`${m.id}-tool-result-getXeroBankTransactions-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
+                    if (part?.type === 'tool-getXeroProfitAndLoss' && part.state === 'output-available') {
+                      pushTool(`${m.id}-tool-result-getXeroProfitAndLoss-${idx}`, m.role, (
+                        <XeroProfitAndLossResultPart output={part.output} id={`${m.id}-tool-result-getXeroProfitAndLoss-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
+                    if (part?.type === 'tool-getXeroBalanceSheet' && part.state === 'output-available') {
+                      pushTool(`${m.id}-tool-result-getXeroBalanceSheet-${idx}`, m.role, (
+                        <XeroBalanceSheetResultPart output={part.output} id={`${m.id}-tool-result-getXeroBalanceSheet-${idx}`} idx={idx} role={m.role} />
                       ));
                       return;
                     }

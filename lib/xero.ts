@@ -14,7 +14,11 @@ export function createXeroClient() {
       'accounting.transactions',
       'accounting.contacts',
       'accounting.settings',
-      'offline_access'
+      'offline_access',
+      'accounting.reports.read',
+      'payroll.settings',
+      'payroll.employees',
+      'payroll.timesheets'
     ]
   });
 }

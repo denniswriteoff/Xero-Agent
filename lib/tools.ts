@@ -2,13 +2,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import mysql from "mysql2/promise";
 import { prisma } from '@/util/db';
-import { 
-  getOrganisation, getContacts, getInvoices, getAccounts, getItems, getBankTransactions,
-  getCreditNotes, getQuotes, getTaxRates, getPayments, getContactGroups,
-  getProfitAndLossReport, getTrialBalanceReport, getBalanceSheetReport,
-  getAgedReceivablesByContact, getAgedPayablesByContact,
-  getPayrollEmployees, getPayrollEmployeeLeave, getPayrollEmployeeLeaveBalances, getPayrollLeaveTypes
-} from './xero-api';
+import { getOrganisation, getContacts, getInvoices, getAccounts, getItems, getBankTransactions, getProfitAndLossReport, getBalanceSheetReport } from './xero-api';
 
 // Type definitions for Detrack API response objects
 interface DeliveryItem {
@@ -811,65 +805,85 @@ export const getPartsForVehicleTool = tool({
   },
 });
 
-// Xero Tools - Comprehensive Read-only operations (23 tools)
-
-// Helper function to get authenticated user ID
-async function getAuthenticatedUserId() {
-  const { getServerSession } = await import('next-auth');
-  const { authOptions } = await import('@/lib/auth');
-  const session = await getServerSession(authOptions);
-  
-  if (!session?.user?.email) {
-    throw new Error("Authentication required. Please log in to use Xero tools.");
-  }
-
-  const user = await prisma.user.findUnique({
-    where: { email: session.user.email },
-    select: { id: true }
-  });
-
-  if (!user) {
-    throw new Error("User not found. Please contact support.");
-  }
-
-  return user.id;
-}
-
-// Helper function to get tenant ID for user
-async function getUserTenantId(userId: string) {
-  const userTokens = await prisma.xeroToken.findFirst({
-    where: { userId }
-  });
-  if (!userTokens) {
-    throw new Error("No Xero connection found. Please connect to Xero first in your profile settings.");
-  }
-  return userTokens.tenantId;
-}
-
-// 1. List Organisation Details
-export const listOrganisationDetailsTool = tool({
-  description: "Retrieve details about an organisation from Xero",
+// Xero Tools - Read-only operations
+export const getXeroOrganisationTool = tool({
+  description: "Get Xero organization information including name, address, tax settings, and other business details. Automatically uses your connected Xero organization.",
   inputSchema: z.object({}),
   execute: async () => {
     try {
-      const userId = await getAuthenticatedUserId();
-      const tenantId = await getUserTenantId(userId);
-      const organisation = await getOrganisation(userId, tenantId);
+      // Get the current user ID from session
+      const { getServerSession } = await import('next-auth');
+      const { authOptions } = await import('@/lib/auth');
+      const session = await getServerSession(authOptions);
+      
+      if (!session?.user?.email) {
+        return {
+          success: false,
+          error: "Authentication required. Please log in to use Xero tools."
+        };
+      }
+
+      // Get user ID from database
+      const user = await prisma.user.findUnique({
+        where: { email: session.user.email },
+        select: { id: true }
+      });
+
+      if (!user) {
+        return {
+          success: false,
+          error: "User not found. Please contact support."
+        };
+      }
+
+      const userId = user.id;
+      
+      // Get the connected tenant ID from user's tokens
+      const userTokens = await prisma.xeroToken.findFirst({
+        where: { userId }
+      });
+      if (!userTokens) {
+        return {
+          success: false,
+          error: "No Xero connection found. Please connect to Xero first in your profile settings."
+        };
+      }
+      
+      // Auto-refresh token if expired and get organization
+      const organisation = await getOrganisation(userId, userTokens.tenantId);
       
       if (!organisation) {
-        return { success: false, error: "No organization found" };
+        return {
+          success: false,
+          error: "No organization found"
+        };
       }
 
       return {
         success: true,
         organisation: {
-          organisationID: organisation.organisationID,
           name: organisation.name,
           legalName: organisation.legalName,
+          paysTax: organisation.paysTax,
+          version: organisation.version,
+          organisationType: organisation.organisationType,
           baseCurrency: organisation.baseCurrency,
           countryCode: organisation.countryCode,
-          organisationType: organisation.organisationType,
-          organisationStatus: organisation.organisationStatus
+          isDemoCompany: organisation.isDemoCompany,
+          organisationStatus: organisation.organisationStatus,
+          registrationNumber: organisation.registrationNumber,
+          taxNumber: organisation.taxNumber,
+          financialYearEndDay: organisation.financialYearEndDay,
+          financialYearEndMonth: organisation.financialYearEndMonth,
+          salesTaxBasis: organisation.salesTaxBasis,
+          salesTaxPeriod: organisation.salesTaxPeriod,
+          defaultSalesTax: organisation.defaultSalesTax,
+          defaultPurchasesTax: organisation.defaultPurchasesTax,
+          createdDateUTC: organisation.createdDateUTC,
+          timezone: organisation.timezone,
+          organisationEntityType: organisation.organisationEntityType,
+          shortCode: organisation.shortCode,
+          lineOfBusiness: organisation.lineOfBusiness
         }
       };
     } catch (error) {
@@ -881,58 +895,7 @@ export const listOrganisationDetailsTool = tool({
   }
 });
 
-// 2. List Accounts
-export const listAccountsTool = tool({
-  description: "Retrieve a list of accounts from Xero chart of accounts",
-  inputSchema: z.object({
-    where: z.string().optional().describe("Filter criteria (e.g., 'Status=\"ACTIVE\"' or 'Type=\"REVENUE\"')"),
-    order: z.string().optional().describe("Sort order (e.g., 'Name ASC' or 'Code ASC')")
-  }),
-  execute: async ({ where, order }) => {
-    try {
-      const userId = await getAuthenticatedUserId();
-      const tenantId = await getUserTenantId(userId);
-      const accountsResponse = await getAccounts(userId, tenantId, { where, order });
-      
-      if (!accountsResponse || !accountsResponse.accounts) {
-        return { success: false, error: "No accounts found" };
-      }
-
-      const accounts = accountsResponse.accounts.slice(0, 50).map((account: any) => ({
-        accountID: account.accountID,
-        code: account.code,
-        name: account.name,
-        type: account.type,
-        status: account.status,
-        description: account.description,
-        class: account.class,
-        systemAccount: account.systemAccount,
-        enablePaymentsToAccount: account.enablePaymentsToAccount,
-        showInExpenseClaims: account.showInExpenseClaims,
-        bankAccountType: account.bankAccountType,
-        currencyCode: account.currencyCode,
-        taxType: account.taxType,
-        addToWatchlist: account.addToWatchlist,
-        updatedDateUTC: account.updatedDateUTC
-      }));
-
-      return {
-        success: true,
-        totalAccounts: accountsResponse.accounts.length,
-        accountsShown: accounts.length,
-        accounts
-      };
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Failed to get accounts'
-      };
-    }
-  }
-});
-
-// 3. List Contacts  
-export const listContactsTool = tool({
+export const getXeroContactsTool = tool({
   description: "Get contacts from Xero including customers, suppliers, and other business contacts. Use filters to get specific types of contacts.",
   inputSchema: z.object({
     page: z.number().optional().describe("Page number for pagination (default: 1)"),
@@ -1030,60 +993,7 @@ export const listContactsTool = tool({
   }
 });
 
-// 4. List Credit Notes
-export const listCreditNotesTool = tool({
-  description: "Retrieve a list of credit notes from Xero",
-  inputSchema: z.object({
-    page: z.number().optional().describe("Page number for pagination (default: 1)"),
-    where: z.string().optional().describe("Filter criteria (e.g., 'Status=\"AUTHORISED\"')"),
-    order: z.string().optional().describe("Sort order (e.g., 'CreditNoteNumber ASC' or 'Date DESC')")
-  }),
-  execute: async ({ page = 1, where, order }) => {
-    try {
-      const userId = await getAuthenticatedUserId();
-      const tenantId = await getUserTenantId(userId);
-      const creditNotesResponse = await getCreditNotes(userId, tenantId, { page, where, order });
-      
-      if (!creditNotesResponse || !creditNotesResponse.creditNotes) {
-        return { success: false, error: "No credit notes found" };
-      }
-
-      const creditNotes = creditNotesResponse.creditNotes.slice(0, 20).map((note: any) => ({
-        creditNoteID: note.creditNoteID,
-        creditNoteNumber: note.creditNoteNumber,
-        type: note.type,
-        status: note.status,
-        date: note.date,
-        dueDate: note.dueDate,
-        lineAmountTypes: note.lineAmountTypes,
-        subTotal: note.subTotal,
-        totalTax: note.totalTax,
-        total: note.total,
-        currencyCode: note.currencyCode,
-        updatedDateUTC: note.updatedDateUTC,
-        contact: note.contact ? {
-          contactID: note.contact.contactID,
-          name: note.contact.name
-        } : undefined
-      }));
-
-      return {
-        success: true,
-        totalCreditNotes: creditNotesResponse.creditNotes.length,
-        creditNotesShown: creditNotes.length,
-        creditNotes
-      };
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Failed to get credit notes'
-      };
-    }
-  }
-});
-
-// 5. List Invoices
-export const listInvoicesTool = tool({
+export const getXeroInvoicesTool = tool({
   description: "Get invoices from Xero including sales invoices, purchase bills, and credit notes. Use filters to get specific types or statuses.",
   inputSchema: z.object({
     page: z.number().optional().describe("Page number for pagination (default: 1)"),
@@ -1279,8 +1189,7 @@ export const getXeroAccountsTool = tool({
   }
 });
 
-// 6. List Items
-export const listItemsTool = tool({
+export const getXeroItemsTool = tool({
   description: "Get items/products from Xero including inventory items, services, and other sellable products.",
   inputSchema: z.object({
     where: z.string().optional().describe("Filter criteria (e.g., 'IsTrackedAsInventory==true' or 'IsSold==true')"),
@@ -1376,8 +1285,7 @@ export const listItemsTool = tool({
   }
 });
 
-// 7. List Bank Transactions
-export const listBankTransactionsTool = tool({
+export const getXeroBankTransactionsTool = tool({
   description: "Get bank transactions from Xero including bank account transactions, deposits, withdrawals, and transfers.",
   inputSchema: z.object({
     page: z.number().optional().describe("Page number for pagination (default: 1)"),
@@ -1475,6 +1383,154 @@ export const listBankTransactionsTool = tool({
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to get bank transactions'
+      };
+    }
+  }
+});
+
+export const getXeroProfitAndLossTool = tool({
+  description: "Get Xero profit and loss report showing revenue, expenses, and net profit/loss over a specified period. Useful for financial analysis and reporting.",
+  inputSchema: z.object({
+    fromDate: z.string().optional().describe("Start date for the report (YYYY-MM-DD format). If not provided, defaults to start of current financial year."),
+    toDate: z.string().optional().describe("End date for the report (YYYY-MM-DD format). If not provided, defaults to current date."),
+    periods: z.number().optional().describe("Number of periods to compare (1-12). Default is 1 for single period."),
+    timeframe: z.enum(['MONTH', 'QUARTER', 'YEAR']).optional().describe("Time frame for the report periods. Default is MONTH."),
+    standardLayout: z.boolean().optional().describe("Use standard layout format (true) or detailed layout (false). Default is true."),
+    paymentsOnly: z.boolean().optional().describe("Show only cash-based transactions (true) or accrual-based (false). Default is false.")
+  }),
+  execute: async ({ fromDate, toDate, periods, timeframe, standardLayout, paymentsOnly }) => {
+    try {
+      // Get the current user ID from session
+      const { getServerSession } = await import('next-auth');
+      const { authOptions } = await import('@/lib/auth');
+      const session = await getServerSession(authOptions);
+      
+      if (!session?.user?.email) {
+        return {
+          success: false,
+          error: "Authentication required. Please log in to use Xero tools."
+        };
+      }
+
+      // Get user ID from database
+      const user = await prisma.user.findUnique({
+        where: { email: session.user.email },
+        select: { id: true }
+      });
+
+      if (!user) {
+        return {
+          success: false,
+          error: "User not found. Please contact support."
+        };
+      }
+
+      const userId = user.id;
+      
+      // Get the connected tenant ID from user's tokens
+      const userTokens = await prisma.xeroToken.findFirst({
+        where: { userId }
+      });
+      if (!userTokens) {
+        return {
+          success: false,
+          error: "No Xero connection found. Please connect to Xero first in your profile settings."
+        };
+      }
+      
+      const reportResponse = await getProfitAndLossReport(userId, userTokens.tenantId, {
+        fromDate,
+        toDate,
+        periods,
+        timeframe,
+        standardLayout,
+        paymentsOnly
+      });
+      
+      return {
+        success: true,
+        report: reportResponse
+      };
+    } catch (error) {
+      console.error('Error getting profit and loss report:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to get profit and loss report'
+      };
+    }
+  }
+});
+
+export const getXeroBalanceSheetTool = tool({
+  description: "Get Xero balance sheet report showing assets, liabilities, and equity at a specific date. Useful for understanding financial position and net worth.",
+  inputSchema: z.object({
+    date: z.string().optional().describe("Date for the balance sheet report (YYYY-MM-DD format). If not provided, defaults to current date."),
+    periods: z.number().optional().describe("Number of periods to compare (1-12). Default is 1 for single period."),
+    timeframe: z.enum(['MONTH', 'QUARTER', 'YEAR']).optional().describe("Time frame for the report periods. Default is MONTH."),
+    trackingOptionID1: z.string().optional().describe("The tracking option 1 for the balance sheet report"),
+    trackingOptionID2: z.string().optional().describe("The tracking option 2 for the balance sheet report"),
+    standardLayout: z.boolean().optional().describe("Use standard layout format (true) or detailed layout (false). Default is true."),
+    paymentsOnly: z.boolean().optional().describe("Show only cash-based transactions (true) or accrual-based (false). Default is false.")
+  }),
+  execute: async ({ date, periods, timeframe, trackingOptionID1, trackingOptionID2, standardLayout, paymentsOnly }) => {
+    try {
+      // Get the current user ID from session
+      const { getServerSession } = await import('next-auth');
+      const { authOptions } = await import('@/lib/auth');
+      const session = await getServerSession(authOptions);
+      
+      if (!session?.user?.email) {
+        return {
+          success: false,
+          error: "Authentication required. Please log in to use Xero tools."
+        };
+      }
+
+      // Get user ID from database
+      const user = await prisma.user.findUnique({
+        where: { email: session.user.email },
+        select: { id: true }
+      });
+
+      if (!user) {
+        return {
+          success: false,
+          error: "User not found. Please contact support."
+        };
+      }
+
+      const userId = user.id;
+      
+      // Get the connected tenant ID from user's tokens
+      const userTokens = await prisma.xeroToken.findFirst({
+        where: { userId }
+      });
+      if (!userTokens) {
+        return {
+          success: false,
+          error: "No Xero connection found. Please connect to Xero first in your profile settings."
+        };
+      }
+      
+      const reportResponse = await getBalanceSheetReport(userId, userTokens.tenantId, {
+        date,
+        periods,
+        timeframe,
+        trackingOptionID1,
+        trackingOptionID2,
+        standardLayout,
+        paymentsOnly
+      });
+      
+      return {
+        success: true,
+        report: reportResponse
+      };
+    } catch (error) {
+      console.error('Error getting balance sheet report:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to get balance sheet report'
       };
     }
   }

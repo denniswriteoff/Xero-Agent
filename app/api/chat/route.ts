@@ -1,7 +1,7 @@
 import { AnthropicProviderOptions, createAnthropic } from '@ai-sdk/anthropic';
 import { streamText, type UIMessage, convertToModelMessages, tool, consumeStream } from 'ai';
 import { prisma } from '@/util/db';
-import { getDriverDeliveriesTool, sqlQueryTool, trackDeliveryTool, trackVehicleTool, getCategoriesTool, getPartsForVehicleTool, listOrganisationDetailsTool, listAccountsTool, listContactsTool, listCreditNotesTool, listInvoicesTool, listItemsTool, listBankTransactionsTool } from '@/lib/tools';
+import { getDriverDeliveriesTool, sqlQueryTool, trackDeliveryTool, trackVehicleTool, getCategoriesTool, getPartsForVehicleTool, getXeroOrganisationTool, getXeroContactsTool, getXeroInvoicesTool, getXeroAccountsTool, getXeroItemsTool, getXeroBankTransactionsTool, getXeroProfitAndLossTool, getXeroBalanceSheetTool } from '@/lib/tools';
 import { z } from 'zod';
 
 // Allow streaming responses up to 30 seconds
@@ -38,34 +38,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Error loading system settings:', error);
     // Continue with default system prompt
-  }
-
-
-  try {
-    const drivers = await prisma.driver.findMany();
-
-    // Inject driver information into the system prompt
-    if (drivers && drivers.length > 0) {
-      const driverInfo = drivers.map(driver =>
-        `- **${driver.name}**`
-      ).join('\n');
-
-      const driverSection = `
-
-**Available Drivers:**
-${driverInfo}
-
-**Driver Tracking Notes:**
-- Use driver names when customers ask about specific drivers
-- When customers ask "Where is [driver name]?" or "Track [driver name]", use the corresponding drivers name with the vehicle tracking tool
-- When customers ask "What deliveries does [driver name] have?" or "Show [driver name]'s deliveries", use the driver deliveries tool`;
-
-      systemPrompt += driverSection;
-    }
-  } catch (error) {
-    console.error('Error fetching system prompt or drivers:', error);
-    // Fall back to default prompt
-  }
+  }    
 
   // Add Xero integration information
   const xeroSection = `
@@ -78,9 +51,10 @@ You have access to Xero accounting tools to retrieve financial data:
 - **getXeroAccounts**: Get chart of accounts (assets, liabilities, etc.)
 - **getXeroItems**: Get inventory items, products, and services
 - **getXeroBankTransactions**: Get bank transactions and transfers
+- **getXeroProfitAndLoss**: Get profit and loss report showing revenue, expenses, and net profit/loss
+- **getXeroBalanceSheet**: Get balance sheet report showing assets, liabilities, and equity at a specific date
 
 **Important Notes:**
-- All Xero tools require a tenantId (organization ID) - ask the user for this if they want Xero data
 - These are read-only tools - you can only retrieve data, not create or modify
 - Use filters and sorting to get specific data the user needs
 - Results are limited to 20-50 items per request for performance`;
@@ -174,13 +148,14 @@ Today's date is ${new Date().toLocaleDateString()}.`;
       } satisfies AnthropicProviderOptions,
     },
     tools: {
-      listOrganisationDetails: listOrganisationDetailsTool,
-      listAccounts: listAccountsTool,
-      listContacts: listContactsTool,
-      listCreditNotes: listCreditNotesTool,
-      listInvoices: listInvoicesTool,
-      listItems: listItemsTool,
-      listBankTransactions: listBankTransactionsTool,
+      getXeroOrganisation: getXeroOrganisationTool,
+      getXeroContacts: getXeroContactsTool,
+      getXeroInvoices: getXeroInvoicesTool,
+      getXeroAccounts: getXeroAccountsTool,
+      getXeroItems: getXeroItemsTool,
+      getXeroBankTransactions: getXeroBankTransactionsTool,
+      getXeroProfitAndLoss: getXeroProfitAndLossTool,
+      getXeroBalanceSheet: getXeroBalanceSheetTool,
       addDashboardWidget: tool<{ title: string; type: 'line' | 'bar' | 'pie' | 'gauge' | 'number'; data?: unknown; w?: 1 | 2 | 3; h?: 1 | 2 | 3; chatId?: string }, any>({
         description: 'Add a dashboard widget to the right panel. Provide title, type, data, and optional size w/h in grid units (1-3). Types: line, bar, pie (charts), gauge (circular progress), number (single value display).',
         inputSchema: z.object({
