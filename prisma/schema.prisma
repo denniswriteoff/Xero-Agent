@@ -68,16 +68,6 @@ model Widget {
   @@index([conversationId])
 }
 
-model Driver {
-  id        String   @id @default(uuid())
-  name      String
-  detrackId String   @unique @map("detrack_id")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  @@map("drivers")
-}
-
 model SystemSettings {
   id           String   @id @default(cuid())
   systemPrompt String   @default("You are a helpful AI assistant powered by Claude. You are knowledgeable, friendly, and provide accurate information. Feel free to ask follow-up questions to better understand what the user needs.")
@@ -85,31 +75,6 @@ model SystemSettings {
   updatedAt    DateTime @updatedAt
 
   @@map("system_settings")
-}
-
-model Command {
-  id          String   @id @default(cuid())
-  command     String   @unique
-  message     String
-  description String?
-  usageCount  Int      @default(0)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@map("commands")
-}
-
-model SupplierPrefix {
-  id           Int      @id @default(autoincrement())
-  supplierName String   @map("supplier_name") @db.VarChar(100)
-  prefix       String   @db.VarChar(50)
-  supplier     String   @db.VarChar(100)
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
-
-  @@unique([supplierName, prefix, supplier])
-  @@map("supplier_prefixes")
 }
 
 model XeroToken {

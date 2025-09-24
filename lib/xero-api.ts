@@ -8,8 +8,6 @@ export async function getXeroApiClient(userId: string, tenantId: string): Promis
   try {
     const tokenRecord = await getXeroTokens(userId, tenantId);
     
-    console.log('Token record');
-    console.log(tokenRecord);
     if (!tokenRecord || Array.isArray(tokenRecord)) {
       console.error('No Xero token found for user and tenant');
       return null;
@@ -305,8 +303,7 @@ export async function getProfitAndLossReport(userId: string, tenantId: string, o
 
   try {
     console.log('Getting profit and loss report');
-    console.log(options);
-    console.log(tenantId);
+
     const response = await xero.accountingApi.getReportProfitAndLoss(
       tenantId,
       options?.fromDate,
@@ -354,12 +351,196 @@ export async function getBalanceSheetReport(userId: string, tenantId: string, op
       options?.standardLayout,
       options?.paymentsOnly
     );
-    xero.accountingApi.report(
     console.log('Balance sheet report response');
     console.log(response.body);
     return response.body;
   } catch (error) {
     console.error('Error fetching balance sheet report:', error);
+    throw error;
+  }
+}
+
+export async function getCreditNotes(userId: string, tenantId: string, options?: {
+  ifModifiedSince?: Date;
+  where?: string;
+  order?: string;
+  page?: number;
+  unitdp?: number;
+  pageSize?: number;
+}) {
+  const xero = await getXeroApiClient(userId, tenantId);
+  if (!xero) {
+    throw new Error('Failed to create Xero API client');
+  }
+
+  try {
+    const response = await xero.accountingApi.getCreditNotes(
+      tenantId,
+      options?.ifModifiedSince,
+      options?.where,
+      options?.order,
+      options?.page,
+      options?.unitdp,
+      options?.pageSize
+    );
+    console.log('Credit notes response');
+    console.log(response.body);
+    return response.body;
+  } catch (error) {
+    console.error('Error fetching credit notes:', error);
+    throw error;
+  }
+}
+
+export async function getTaxRates(userId: string, tenantId: string, options?: {
+  where?: string;
+  order?: string;
+}) {
+  const xero = await getXeroApiClient(userId, tenantId);
+  if (!xero) {
+    throw new Error('Failed to create Xero API client');
+  }
+
+  try {
+    const response = await xero.accountingApi.getTaxRates(
+      tenantId,
+      options?.where,
+      options?.order
+    );
+    console.log('Tax rates response');
+    console.log(response.body);
+    return response.body;
+  } catch (error) {
+    console.error('Error fetching tax rates:', error);
+    throw error;
+  }
+}
+
+export async function getPayments(userId: string, tenantId: string, options?: {
+  ifModifiedSince?: Date;
+  where?: string;
+  order?: string;
+  page?: number;
+  pageSize?: number;
+}) {
+  const xero = await getXeroApiClient(userId, tenantId);
+  if (!xero) {
+    throw new Error('Failed to create Xero API client');
+  }
+  try {
+    const response = await xero.accountingApi.getPayments(
+      tenantId,
+      options?.ifModifiedSince,
+      options?.where,
+      options?.order,
+      options?.page,
+      options?.pageSize
+    );
+    console.log('Payments response');
+    console.log(response.body);
+    return response.body;
+  } catch (error) {
+    console.error('Error fetching payments:', error);
+    throw error;
+  }
+}
+
+export async function getTrialBalanceReport(userId: string, tenantId: string, options?: {
+  date?: string;
+  paymentsOnly?: boolean;
+}) {
+  const xero = await getXeroApiClient(userId, tenantId);
+  if (!xero) {
+    throw new Error('Failed to create Xero API client');
+  }
+
+  try {
+    const response = await xero.accountingApi.getReportTrialBalance(
+      tenantId,
+      options?.date,
+      options?.paymentsOnly
+    );
+    console.log('Trial balance report response');
+    console.log(response.body);
+    return response.body;
+  } catch (error) {
+    console.error('Error fetching trial balance report:', error);
+    throw error;
+  }
+}
+
+export async function getPayrollEmployees(userId: string, tenantId: string, options?: {
+  filter?: string;
+  page?: number;
+}) {
+  const xero = await getXeroApiClient(userId, tenantId);
+  if (!xero) {
+    throw new Error('Failed to create Xero API client');
+  }
+
+  try {
+    const response = await xero.payrollNZApi.getEmployees(
+      tenantId,
+      options?.filter,
+      options?.page
+    );
+    console.log('Payroll employees response');
+    console.log(response.body);
+    return response.body;
+  } catch (error) {
+    console.error('Error fetching payroll employees:', error);
+    throw error;
+  }
+}
+
+export async function getAgedPayablesByContact(userId: string, tenantId: string, options?: {
+  contactId?: string;
+  date?: string;
+  fromDate?: string;
+  toDate?: string;
+}) {
+  const xero = await getXeroApiClient(userId, tenantId);
+  if (!xero) {
+    throw new Error('Failed to create Xero API client');
+  }
+
+  try {
+    const response = await xero.accountingApi.getReportAgedPayablesByContact(
+      tenantId,
+      options?.contactId || '',
+      options?.date,
+      options?.fromDate,
+      options?.toDate
+    );
+    console.log('Aged payables by contact response');
+    console.log(response.body);
+    return response.body;
+  } catch (error) {
+    console.error('Error fetching aged payables by contact:', error);
+    throw error;
+  }
+}
+
+export async function getLeaveTypes(userId: string, tenantId: string, options?: {
+  page?: number;
+  activeOnly?: boolean;
+}) {
+  const xero = await getXeroApiClient(userId, tenantId);
+  if (!xero) {
+    throw new Error('Failed to create Xero API client');
+  }
+
+  try {
+    const response = await xero.payrollNZApi.getLeaveTypes(
+      tenantId,
+      options?.page,
+      options?.activeOnly
+    );
+    console.log('Leave types response');
+    console.log(response.body);
+    return response.body;
+  } catch (error) {
+    console.error('Error fetching leave types:', error);
     throw error;
   }
 }

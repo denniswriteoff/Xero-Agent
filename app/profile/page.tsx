@@ -5,9 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import ProfileTab from '../components/profile/ProfileTab';
 import SystemSettingsTab from '../components/profile/SystemSettingsTab';
-import DriverManagementTab from '../components/profile/DriverManagementTab';
 import UserManagementTab from '../components/profile/UserManagementTab';
-import CommandManagementTab from '../components/profile/CommandManagementTab';
 import XeroIntegrationTab from '../components/profile/XeroIntegrationTab';
 
 export default function ProfilePage() {
@@ -39,9 +37,7 @@ export default function ProfilePage() {
     { id: 'xero', label: 'Xero Integration' },
     ...((session?.user as any)?.isAdmin ? [
       { id: 'system', label: 'System Settings' },
-      { id: 'drivers', label: 'Driver Management' },
       { id: 'users', label: 'User Management' },
-      { id: 'commands', label: 'Command Management' },
     ] : []),
   ];
 
@@ -53,12 +49,8 @@ export default function ProfilePage() {
         return <XeroIntegrationTab />;
       case 'system':
         return <SystemSettingsTab />;
-      case 'drivers':
-        return <DriverManagementTab />;
       case 'users':
         return <UserManagementTab />;
-      case 'commands':
-        return <CommandManagementTab />;
       default:
         return <ProfileTab />;
     }
@@ -70,7 +62,7 @@ export default function ProfilePage() {
         {/* Header */}
         <div className="mb-6 sm:mb-8">
           <button
-            onClick={() => router.back()}
+            onClick={() => router.push("/")}
             className="mb-3 sm:mb-4 text-sm text-black dark:text-white opacity-70 hover:opacity-100 flex items-center gap-2 transition-opacity"
           >
             ← Back

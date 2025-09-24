@@ -9,12 +9,6 @@ import Markdown from './components/Markdown';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, ArrowDown, Brain } from 'lucide-react';
 import AddDashboardWidgetTypedPart, { AddDashboardWidgetResultPart } from './components/fallback/AddDashboardWidgetFallback';
-import TrackVehicleTypedPart, { TrackVehicleResultPart } from './components/fallback/track-vehicle-fallback';
-import TrackDeliveryTypedPart, { TrackDeliveryResultPart } from './components/fallback/track-delivery-fallback';
-import SqlQueryTypedPart, { SqlQueryResultPart } from './components/fallback/sql-query-fallback';
-import DriverDeliveriesTypedPart, { DriverDeliveriesResultPart } from './components/fallback/driver-deliveries-fallback';
-import CategoriesTypedPart, { CategoriesResultPart } from './components/fallback/categories-fallback';
-import PartsForVehicleTypedPart, { PartsForVehicleResultPart } from './components/fallback/parts-for-vehicle-fallback';
 import { 
   XeroOrganisationTypedPart, 
   XeroOrganisationResultPart, 
@@ -31,10 +25,25 @@ import {
   XeroProfitAndLossTypedPart,
   XeroProfitAndLossResultPart,
   XeroBalanceSheetTypedPart,
-  XeroBalanceSheetResultPart
+  XeroBalanceSheetResultPart,
+  XeroCreditNotesTypedPart,
+  XeroCreditNotesResultPart,
+  XeroTaxRatesTypedPart,
+  XeroTaxRatesResultPart,
+  XeroPaymentsTypedPart,
+  XeroPaymentsResultPart,
+  XeroTrialBalanceTypedPart,
+  XeroTrialBalanceResultPart,
+  XeroPayrollEmployeesTypedPart,
+  XeroPayrollEmployeesResultPart,
+  XeroAgedPayablesTypedPart,
+  XeroAgedPayablesResultPart,
+  XeroLeaveTypesTypedPart,
+  XeroLeaveTypesResultPart
 } from './components/fallback/xero-fallback';
 import RightPanelDashboard from './components/RightPanelDashboard';
-import logo from "/public/image.png"
+import logoWhite from "/public/logo_long_white.png"
+import logoBlack from "/public/logo_long_black.png"
 type UIMessageLike = {
   id?: string;
   role: 'user' | 'assistant' | 'system' | 'tool';
@@ -115,12 +124,6 @@ async function loadMessagesFromDb(id: string): Promise<UIMessageLike[]> {
   }
 }
 
-// Persistence of messages is handled in the chat API route on finish
-
-function generateId() {
-  return Math.random().toString(36).slice(2) + Date.now().toString(36);
-}
-
 function TypingIndicator() {
   return (
     <div className="flex justify-start">
@@ -140,6 +143,7 @@ function IOSToggle({ enabled, onChange, size = 'sm' }: { enabled: boolean; onCha
   
   return (
     <button
+      type="button"
       onClick={onChange}
       className={`${sizeClasses} rounded-full transition-colors duration-200 ease-in-out ${
         enabled 
@@ -158,10 +162,7 @@ function IOSToggle({ enabled, onChange, size = 'sm' }: { enabled: boolean; onCha
 
 function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, rightPanelCollapsed, rightPanelWidth, onToggleMobileDrawer }: { id: string; initialMessages: UIMessageLike[]; onMessagesChange: (m: UIMessageLike[]) => void; onToggleRightPanel?: () => void; rightPanelCollapsed?: boolean; rightPanelWidth?: number; onToggleMobileDrawer?: () => void; }) {
   const [input, setInput] = useState('');
-  const [commands, setCommands] = useState<Array<{command: string; message: string; description?: string; usageCount: number}>>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(0);
-  const [commandQuery, setCommandQuery] = useState('');
   const [isAtBottom, setIsAtBottom] = useState(true);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [isWaitingForResponse, setIsWaitingForResponse] = useState(false);
@@ -225,96 +226,12 @@ function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, r
     return () => main.removeEventListener('scroll', handleScroll);
   }, [checkIfAtBottom]);
 
-  // Load commands on mount
-  useEffect(() => {
-    const loadCommands = async () => {
-      try {
-        const response = await fetch('/api/commands');
-        if (response.ok) {
-          const data = await response.json();
-          setCommands(data);
-        }
-      } catch (error) {
-        console.error('Error loading commands:', error);
-      }
-    };
-    loadCommands();
-  }, []);
 
   // Handle input changes and command suggestions
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setInput(value);
-
-    // Check if input starts with "/"
-    if (value.startsWith('/')) {
-      const query = value.slice(1).toLowerCase();
-      setCommandQuery(query);
-      setShowSuggestions(true);
-      setSelectedSuggestionIndex(0);
-    } else {
-      setShowSuggestions(false);
-      setCommandQuery('');
-    }
-  };
-
-  // Filter commands based on query and limit to top 3
-  const filteredCommands = commands
-    .filter(cmd => cmd.command.toLowerCase().includes(commandQuery))
-    .slice(0, 3);
-
-  // Handle command selection
-  const selectCommand = (command: {command: string; message: string}) => {
-    setInput(command.message);
-    setShowSuggestions(false);
-    setCommandQuery('');
-    
-    // Increment usage count
-    fetch('/api/commands/use', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ command: command.command })
-    }).catch(console.error);
-  };
-
-  // Handle keyboard navigation
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!showSuggestions || filteredCommands.length === 0) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        if (!input.trim()) return;
-        sendMessage({ text: input }, { body: { enableThinking: showReasoning } });
-        setInput('');
-        // Ensure we're at bottom when sending a message
-        setIsAtBottom(true);
-        setTimeout(scrollToBottom, 100);
-      }
-      return;
-    }
-
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        setSelectedSuggestionIndex(prev => 
-          prev < filteredCommands.length - 1 ? prev + 1 : 0
-        );
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        setSelectedSuggestionIndex(prev => 
-          prev > 0 ? prev - 1 : filteredCommands.length - 1
-        );
-        break;
-      case 'Enter':
-        e.preventDefault();
-        selectCommand(filteredCommands[selectedSuggestionIndex]);
-        break;
-      case 'Escape':
-        setShowSuggestions(false);
-        setCommandQuery('');
-        break;
-    }
-  };
+  }
 
   return (
     <div className="mobile-viewport-height overflow-hidden bg-white text-black dark:bg-black dark:text-white flex flex-col zoom-container">
@@ -350,16 +267,25 @@ function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, r
               
               {/* Logo and Branding */}
               <div className="flex items-center space-x-2">
-                <div className="relative w-8 h-8">
+                <span className="inline-flex">
                   <Image
-                    src={logo}
-                    alt="Autoparts Logo"
-                    fill
-                    className="object-contain"
+                    src={logoBlack}
+                    alt="Writeoff Logo"
+                    height={20}
+                    width={120}
+                    className="h-5 w-auto object-contain block dark:hidden"
                     priority
                   />
-                </div>
-                <h1 className="text-lg font-semibold tracking-tight">Autoparts Chat</h1>
+                  <Image
+                    src={logoWhite}
+                    alt="Writeoff Logo"
+                    height={20}
+                    width={120}
+                    className="h-5 w-auto object-contain hidden dark:block"
+                    priority
+                  />
+                </span>
+                <h1 className="text-[20px]  leading-none font-semibold tracking-tight">| Chat</h1>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -442,58 +368,6 @@ function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, r
                       return;
                     }
 
-                    // typed trackVehicle tool part
-                    if (part?.type === 'tool-trackVehicleTool' && part.state !== 'output-available') {
-                      pushTool(`${m.id}-trackVehicle-${idx}`, m.role, (
-                        <TrackVehicleTypedPart state={part.state} input={part.input} id={`${m.id}-trackVehicleTool-${idx}`} idx={idx} role={m.role} />
-                      ));
-                      return;
-                    }
-
-                    // typed trackDelivery tool part
-                    if (part?.type === 'tool-trackDelivery' && part.state !== 'output-available') {
-                      pushTool(`${m.id}-trackDelivery-${idx}`, m.role, (
-                        <TrackDeliveryTypedPart state={part.state} input={part.input} id={`${m.id}-trackDelivery-${idx}`} idx={idx} role={m.role} />
-                      ));
-                      return;
-                    }
-
-                    // typed sqlQuery tool part
-                    if (part?.type === 'tool-sqlQuery' && part.state !== 'output-available') {
-                      console.log('sqlQuery', part);
-                      pushTool(`${m.id}-sqlQuery-${idx}`, m.role, (
-                        <SqlQueryTypedPart state={part.state} input={part.input} id={`${m.id}-sqlQuery-${idx}`} idx={idx} role={m.role} />
-                      ));
-                      return;
-                    }
-
-                    // typed driverDeliveries tool part
-                    if (part?.type === 'tool-getDriverDeliveries' && part.state !== 'output-available') {
-                      pushTool(`${m.id}-getDriverDeliveries-${idx}`, m.role, (
-                        <DriverDeliveriesTypedPart state={part.state} input={part.input} id={`${m.id}-getDriverDeliveries-${idx}`} idx={idx} role={m.role} />
-                      ));
-                      return;
-                    }
-
-                  
-
-                    // typed getCategories tool part
-                    if (part?.type === 'tool-getCategories' && part.state !== 'output-available') {
-                      pushTool(`${m.id}-getCategories-${idx}`, m.role, (
-                        <CategoriesTypedPart state={part.state} input={part.input} id={`${m.id}-getCategories-${idx}`} idx={idx} role={m.role} />
-                      ));
-                      return;
-                    }
-
-
-                    // typed getPartsForVehicle tool part
-                    if (part?.type === 'tool-getPartsForVehicle' && part.state !== 'output-available') {
-                      pushTool(`${m.id}-getPartsForVehicle-${idx}`, m.role, (
-                        <PartsForVehicleTypedPart state={part.state} input={part.input} id={`${m.id}-getPartsForVehicle-${idx}`} idx={idx} role={m.role} />
-                      ));
-                      return;
-                    }
-
                     // Xero tool typed parts
                     if (part?.type === 'tool-getXeroOrganisation' && part.state !== 'output-available') {
                       pushTool(`${m.id}-getXeroOrganisation-${idx}`, m.role, (
@@ -551,49 +425,51 @@ function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, r
                       return;
                     }
 
-                    // generic tool result part: trackVehicle
-                    if (part?.type === 'tool-trackVehicleTool' && part.state === 'output-available') {
-                      pushTool(`${m.id}-tool-result-trackVehicle-${idx}`, m.role, (
-                        <TrackVehicleResultPart output={part.output} id={`${m.id}-tool-result-trackVehicleTool-${idx}`} idx={idx} role={m.role} />
+                    if (part?.type === 'tool-getXeroCreditNotes' && part.state !== 'output-available') {
+                      pushTool(`${m.id}-getXeroCreditNotes-${idx}`, m.role, (
+                        <XeroCreditNotesTypedPart state={part.state} input={part.input} id={`${m.id}-getXeroCreditNotes-${idx}`} idx={idx} role={m.role} />
                       ));
                       return;
                     }
 
-                    // generic tool result part: trackDelivery
-                    if (part?.type === 'tool-trackDelivery' && part.state === 'output-available') {
-                      pushTool(`${m.id}-tool-result-trackDelivery-${idx}`, m.role, (
-                        <TrackDeliveryResultPart output={part.output} id={`${m.id}-tool-result-trackDelivery-${idx}`} idx={idx} role={m.role} />
+                    if (part?.type === 'tool-getXeroTaxRates' && part.state !== 'output-available') {
+                      pushTool(`${m.id}-getXeroTaxRates-${idx}`, m.role, (
+                        <XeroTaxRatesTypedPart state={part.state} input={part.input} id={`${m.id}-getXeroTaxRates-${idx}`} idx={idx} role={m.role} />
                       ));
                       return;
                     }
 
-                    // generic tool result part: sqlQuery
-                    if (part?.type === 'tool-sqlQuery' && part.state === 'output-available') {
-                      pushTool(`${m.id}-tool-result-sqlQuery-${idx}`, m.role, (
-                        <SqlQueryResultPart output={part.output} id={`${m.id}-tool-result-sqlQuery-${idx}`} idx={idx} role={m.role} />
+                    if (part?.type === 'tool-getXeroPayments' && part.state !== 'output-available') {
+                      pushTool(`${m.id}-getXeroPayments-${idx}`, m.role, (
+                        <XeroPaymentsTypedPart state={part.state} input={part.input} id={`${m.id}-getXeroPayments-${idx}`} idx={idx} role={m.role} />
                       ));
                       return;
                     }
 
-                    // generic tool result part: driverDeliveries
-                    if (part?.type === 'tool-getDriverDeliveries' && part.state === 'output-available') {
-                      pushTool(`${m.id}-tool-result-getDriverDeliveries-${idx}`, m.role, (
-                        <DriverDeliveriesResultPart output={part.output} id={`${m.id}-tool-result-getDriverDeliveries-${idx}`} idx={idx} role={m.role} />
+                    if (part?.type === 'tool-getXeroTrialBalance' && part.state !== 'output-available') {
+                      pushTool(`${m.id}-getXeroTrialBalance-${idx}`, m.role, (
+                        <XeroTrialBalanceTypedPart state={part.state} input={part.input} id={`${m.id}-getXeroTrialBalance-${idx}`} idx={idx} role={m.role} />
                       ));
                       return;
                     }
-                    // generic tool result part: getCategories
-                    if (part?.type === 'tool-getCategories' && part.state === 'output-available') {
-                      pushTool(`${m.id}-tool-result-getCategories-${idx}`, m.role, (
-                        <CategoriesResultPart output={part.output} id={`${m.id}-tool-result-getCategories-${idx}`} idx={idx} role={m.role} />
+
+                    if (part?.type === 'tool-getXeroPayrollEmployees' && part.state !== 'output-available') {
+                      pushTool(`${m.id}-getXeroPayrollEmployees-${idx}`, m.role, (
+                        <XeroPayrollEmployeesTypedPart state={part.state} input={part.input} id={`${m.id}-getXeroPayrollEmployees-${idx}`} idx={idx} role={m.role} />
                       ));
                       return;
                     }
-                    
-                    // generic tool result part: getPartsForVehicle
-                    if (part?.type === 'tool-getPartsForVehicle' && part.state === 'output-available') {
-                      pushTool(`${m.id}-tool-result-getPartsForVehicle-${idx}`, m.role, (
-                        <PartsForVehicleResultPart output={part.output} id={`${m.id}-tool-result-getPartsForVehicle-${idx}`} idx={idx} role={m.role} />
+
+                    if (part?.type === 'tool-getXeroAgedPayables' && part.state !== 'output-available') {
+                      pushTool(`${m.id}-getXeroAgedPayables-${idx}`, m.role, (
+                        <XeroAgedPayablesTypedPart state={part.state} input={part.input} id={`${m.id}-getXeroAgedPayables-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
+                    if (part?.type === 'tool-getXeroLeaveTypes' && part.state !== 'output-available') {
+                      pushTool(`${m.id}-getXeroLeaveTypes-${idx}`, m.role, (
+                        <XeroLeaveTypesTypedPart state={part.state} input={part.input} id={`${m.id}-getXeroLeaveTypes-${idx}`} idx={idx} role={m.role} />
                       ));
                       return;
                     }
@@ -655,6 +531,55 @@ function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, r
                       return;
                     }
 
+                    if (part?.type === 'tool-getXeroCreditNotes' && part.state === 'output-available') {
+                      pushTool(`${m.id}-tool-result-getXeroCreditNotes-${idx}`, m.role, (
+                        <XeroCreditNotesResultPart output={part.output} id={`${m.id}-tool-result-getXeroCreditNotes-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
+                    if (part?.type === 'tool-getXeroTaxRates' && part.state === 'output-available') {
+                      pushTool(`${m.id}-tool-result-getXeroTaxRates-${idx}`, m.role, (
+                        <XeroTaxRatesResultPart output={part.output} id={`${m.id}-tool-result-getXeroTaxRates-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
+                    if (part?.type === 'tool-getXeroPayments' && part.state === 'output-available') {
+                      pushTool(`${m.id}-tool-result-getXeroPayments-${idx}`, m.role, (
+                        <XeroPaymentsResultPart output={part.output} id={`${m.id}-tool-result-getXeroPayments-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
+                    if (part?.type === 'tool-getXeroTrialBalance' && part.state === 'output-available') {
+                      pushTool(`${m.id}-tool-result-getXeroTrialBalance-${idx}`, m.role, (
+                        <XeroTrialBalanceResultPart output={part.output} id={`${m.id}-tool-result-getXeroTrialBalance-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
+                    if (part?.type === 'tool-getXeroPayrollEmployees' && part.state === 'output-available') {
+                      pushTool(`${m.id}-tool-result-getXeroPayrollEmployees-${idx}`, m.role, (
+                        <XeroPayrollEmployeesResultPart output={part.output} id={`${m.id}-tool-result-getXeroPayrollEmployees-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
+                    if (part?.type === 'tool-getXeroAgedPayables' && part.state === 'output-available') {
+                      pushTool(`${m.id}-tool-result-getXeroAgedPayables-${idx}`, m.role, (
+                        <XeroAgedPayablesResultPart output={part.output} id={`${m.id}-tool-result-getXeroAgedPayables-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
+                    if (part?.type === 'tool-getXeroLeaveTypes' && part.state === 'output-available') {
+                      pushTool(`${m.id}-tool-result-getXeroLeaveTypes-${idx}`, m.role, (
+                        <XeroLeaveTypesResultPart output={part.output} id={`${m.id}-tool-result-getXeroLeaveTypes-${idx}`} idx={idx} role={m.role} />
+                      ));
+                      return;
+                    }
+
                     if (part?.type === 'tool-addDashboardWidget' && part.state === 'output-available') {
                       pushTool(`${m.id}-tool-result-addDashboardWidget-${idx}`, m.role, (
                         <AddDashboardWidgetResultPart output={part.output} id={`${m.id}-tool-result-addDashboardWidget-${idx}`} idx={idx} role={m.role} />
@@ -709,25 +634,9 @@ function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, r
                 
                 // Check if input is a slash command and replace it
                 let messageToSend = input;
-                if (input.startsWith('/')) {
-                  const commandName = input.slice(1).toLowerCase();
-                  const matchingCommand = commands.find(cmd => 
-                    cmd.command.toLowerCase() === commandName
-                  );
-                  if (matchingCommand) {
-                    messageToSend = matchingCommand.message;
-                    // Increment usage count
-                    fetch('/api/commands/use', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ command: matchingCommand.command })
-                    }).catch(console.error);
-                  }
-                }
                 
                 sendMessage({ text: messageToSend }, { body: { enableThinking: showReasoning } });
                 setInput('');
-                setShowSuggestions(false);
                 // Ensure we're at bottom when sending a message
                 setIsAtBottom(true);
                 setTimeout(scrollToBottom, 100);
@@ -739,7 +648,6 @@ function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, r
                 value={input}
                 placeholder="Message Assistant..."
                 onChange={handleInputChange}
-                onKeyDown={handleKeyDown}
               />
               {/* Thinking Toggle */}
               <div className="absolute right-24 top-1/2 -translate-y-1/2 flex items-center gap-2 h-9">
@@ -763,36 +671,7 @@ function ChatPane({ id, initialMessages, onMessagesChange, onToggleRightPanel, r
               <button type="submit" className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 px-5 rounded-full bg-black text-white text-sm hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-100 transition-colors disabled:opacity-50" disabled={!input.trim()}>
                 Send
               </button>
-            </form>
-
-            {/* Command Suggestions Dropdown */}
-            {showSuggestions && filteredCommands.length > 0 && (
-              <div className="absolute bottom-full left-0 right-0 mb-2 bg-white dark:bg-[#1E2023] border border-gray-200 dark:border-[#2A2D31] rounded-lg shadow-lg z-50">
-                {filteredCommands.map((command, index) => (
-                  <button
-                    key={command.command}
-                    onClick={() => selectCommand(command)}
-                    className={`w-full px-3 py-2 text-left hover:bg-gray-50 dark:hover:bg-white/5 transition-colors ${
-                      index === selectedSuggestionIndex ? 'bg-gray-100 dark:bg-white/10' : ''
-                    } ${index === 0 ? 'rounded-t-lg' : ''} ${index === filteredCommands.length - 1 ? 'rounded-b-lg' : ''}`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <span className="font-mono text-xs bg-gray-100 dark:bg-[#2A2D31] px-1.5 py-0.5 rounded">
-                            /{command.command}
-                          </span>
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
-                            {command.usageCount} uses
-                          </span>
-                        </div>
-                        <p className="text-xs text-black dark:text-white truncate leading-tight">{command.message}</p>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
+            </form>          
           </div>
         </div>
       </footer>

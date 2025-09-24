@@ -6,8 +6,8 @@ import Providers from './providers';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Autoparts Chat',
-  description: 'Autoparts Chat',
+  title: 'Writeoff Chat',
+  description: 'Writeoff Chat',
   viewport: {
     width: 'device-width',
     initialScale: 1,

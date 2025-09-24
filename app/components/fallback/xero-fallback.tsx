@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, Users, FileText, Landmark, Package, CreditCard, TrendingUp, BarChart3 } from "lucide-react";
+import { Building2, Users, FileText, Landmark, Package, CreditCard, TrendingUp, BarChart3, FileX, Percent, DollarSign, Calculator, UserCheck, Clock, Calendar } from "lucide-react";
 
 type TypedPartProps = {
   state: 'input-streaming' | 'input-available' | 'output-available';
@@ -27,7 +27,14 @@ const toolIcons: Record<string, React.ComponentType<any>> = {
   getXeroItems: Package,
   getXeroBankTransactions: CreditCard,
   getXeroProfitAndLoss: TrendingUp,
-  getXeroBalanceSheet: BarChart3
+  getXeroBalanceSheet: BarChart3,
+  getXeroCreditNotes: FileX,
+  getXeroTaxRates: Percent,
+  getXeroPayments: DollarSign,
+  getXeroTrialBalance: Calculator,
+  getXeroPayrollEmployees: UserCheck,
+  getXeroAgedPayables: Clock,
+  getXeroLeaveTypes: Calendar
 };
 
 const toolLabels: Record<string, string> = {
@@ -38,7 +45,14 @@ const toolLabels: Record<string, string> = {
   getXeroItems: 'items',
   getXeroBankTransactions: 'bank transactions',
   getXeroProfitAndLoss: 'profit & loss report',
-  getXeroBalanceSheet: 'balance sheet report'
+  getXeroBalanceSheet: 'balance sheet report',
+  getXeroCreditNotes: 'credit notes',
+  getXeroTaxRates: 'tax rates',
+  getXeroPayments: 'payments',
+  getXeroTrialBalance: 'trial balance report',
+  getXeroPayrollEmployees: 'payroll employees',
+  getXeroAgedPayables: 'aged payables report',
+  getXeroLeaveTypes: 'leave types'
 };
 
 export function XeroTypedPart({ state, input, toolName }: TypedPartProps) {
@@ -55,19 +69,6 @@ export function XeroTypedPart({ state, input, toolName }: TypedPartProps) {
           fetching Xero {label}...
         </span>
       </div>
-      
-      {/* Debug Input Information */}
-      <details className="ml-6">
-        <summary className="text-xs text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-700 dark:hover:text-gray-300">
-          🐛 Debug Input
-        </summary>
-        <div className="mt-1 p-2 bg-gray-50 dark:bg-gray-900 rounded border text-xs font-mono overflow-x-auto">
-          <div className="text-gray-600 dark:text-gray-400 mb-1">State: {state}</div>
-          <pre className="whitespace-pre-wrap text-gray-700 dark:text-gray-300">
-            {JSON.stringify(input || {}, null, 2)}
-          </pre>
-        </div>
-      </details>
     </div>
   );
 }
@@ -108,6 +109,27 @@ export function XeroResultPart({ output, toolName }: ResultPartProps) {
     } else if (toolName === 'getXeroBalanceSheet') {
       resultCount = 1;
       resultText = 'balance sheet report';
+    } else if (toolName === 'getXeroCreditNotes') {
+      resultCount = parsedResult.creditNotes.creditNotes.length || 0;
+      resultText = `credit note${resultCount !== 1 ? 's' : ''}`;
+    } else if (toolName === 'getXeroTaxRates') {
+      resultCount = parsedResult.taxRates.taxRates.length || 0;
+      resultText = `tax rate${resultCount !== 1 ? 's' : ''}`;
+    } else if (toolName === 'getXeroPayments') {
+      resultCount = parsedResult.payments.payments.length || 0;
+      resultText = `payment${resultCount !== 1 ? 's' : ''}`;
+    } else if (toolName === 'getXeroTrialBalance') {
+      resultCount = 1;
+      resultText = 'trial balance report';
+    } else if (toolName === 'getXeroPayrollEmployees') {
+      resultCount = parsedResult.payrollEmployees.employees.length || 0;
+      resultText = `employee${resultCount !== 1 ? 's' : ''}`;
+    } else if (toolName === 'getXeroAgedPayables') {
+      resultCount = 1;
+      resultText = 'aged payables report';
+    } else if (toolName === 'getXeroLeaveTypes') {
+      resultCount = parsedResult.leaveTypes.leaveTypes.length || 0;
+      resultText = `leave type${resultCount !== 1 ? 's' : ''}`;
     } else {
       resultCount = 1;
       resultText = 'result';
@@ -122,17 +144,6 @@ export function XeroResultPart({ output, toolName }: ResultPartProps) {
           </span>
         </div>
         
-        {/* Debug Output Information */}
-        <details className="ml-6">
-          <summary className="text-xs text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-700 dark:hover:text-gray-300">
-            🐛 Debug Output
-          </summary>
-          <div className="mt-1 p-2 bg-gray-50 dark:bg-gray-900 rounded border text-xs font-mono overflow-x-auto">
-            <pre className="whitespace-pre-wrap text-gray-700 dark:text-gray-300">
-              {JSON.stringify(parsedResult, null, 2)}
-            </pre>
-          </div>
-        </details>
       </div>
     );
   } else {
@@ -150,18 +161,6 @@ export function XeroResultPart({ output, toolName }: ResultPartProps) {
             )}
           </span>
         </div>
-        
-        {/* Debug Output Information for Errors */}
-        <details className="ml-6">
-          <summary className="text-xs text-red-500 dark:text-red-400 cursor-pointer hover:text-red-700 dark:hover:text-red-300">
-            🐛 Debug Error Output
-          </summary>
-          <div className="mt-1 p-2 bg-red-50 dark:bg-red-900/20 rounded border text-xs font-mono overflow-x-auto">
-            <pre className="whitespace-pre-wrap text-red-700 dark:text-red-300">
-              {JSON.stringify(parsedResult, null, 2)}
-            </pre>
-          </div>
-        </details>
       </div>
     );
   }
@@ -230,6 +229,62 @@ export function XeroBalanceSheetTypedPart(props: TypedPartProps) {
 
 export function XeroBalanceSheetResultPart(props: ResultPartProps) {
   return <XeroResultPart {...props} toolName="getXeroBalanceSheet" />;
+}
+
+export function XeroCreditNotesTypedPart(props: TypedPartProps) {
+  return <XeroTypedPart {...props} toolName="getXeroCreditNotes" />;
+}
+
+export function XeroCreditNotesResultPart(props: ResultPartProps) {
+  return <XeroResultPart {...props} toolName="getXeroCreditNotes" />;
+}
+
+export function XeroTaxRatesTypedPart(props: TypedPartProps) {
+  return <XeroTypedPart {...props} toolName="getXeroTaxRates" />;
+}
+
+export function XeroTaxRatesResultPart(props: ResultPartProps) {
+  return <XeroResultPart {...props} toolName="getXeroTaxRates" />;
+}
+
+export function XeroPaymentsTypedPart(props: TypedPartProps) {
+  return <XeroTypedPart {...props} toolName="getXeroPayments" />;
+}
+
+export function XeroPaymentsResultPart(props: ResultPartProps) {
+  return <XeroResultPart {...props} toolName="getXeroPayments" />;
+}
+
+export function XeroTrialBalanceTypedPart(props: TypedPartProps) {
+  return <XeroTypedPart {...props} toolName="getXeroTrialBalance" />;
+}
+
+export function XeroTrialBalanceResultPart(props: ResultPartProps) {
+  return <XeroResultPart {...props} toolName="getXeroTrialBalance" />;
+}
+
+export function XeroPayrollEmployeesTypedPart(props: TypedPartProps) {
+  return <XeroTypedPart {...props} toolName="getXeroPayrollEmployees" />;
+}
+
+export function XeroPayrollEmployeesResultPart(props: ResultPartProps) {
+  return <XeroResultPart {...props} toolName="getXeroPayrollEmployees" />;
+}
+
+export function XeroAgedPayablesTypedPart(props: TypedPartProps) {
+  return <XeroTypedPart {...props} toolName="getXeroAgedPayables" />;
+}
+
+export function XeroAgedPayablesResultPart(props: ResultPartProps) {
+  return <XeroResultPart {...props} toolName="getXeroAgedPayables" />;
+}
+
+export function XeroLeaveTypesTypedPart(props: TypedPartProps) {
+  return <XeroTypedPart {...props} toolName="getXeroLeaveTypes" />;
+}
+
+export function XeroLeaveTypesResultPart(props: ResultPartProps) {
+  return <XeroResultPart {...props} toolName="getXeroLeaveTypes" />;
 }
 
 export default XeroTypedPart;

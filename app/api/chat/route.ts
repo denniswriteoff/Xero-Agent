@@ -1,7 +1,7 @@
 import { AnthropicProviderOptions, createAnthropic } from '@ai-sdk/anthropic';
 import { streamText, type UIMessage, convertToModelMessages, tool, consumeStream } from 'ai';
 import { prisma } from '@/util/db';
-import { getDriverDeliveriesTool, sqlQueryTool, trackDeliveryTool, trackVehicleTool, getCategoriesTool, getPartsForVehicleTool, getXeroOrganisationTool, getXeroContactsTool, getXeroInvoicesTool, getXeroAccountsTool, getXeroItemsTool, getXeroBankTransactionsTool, getXeroProfitAndLossTool, getXeroBalanceSheetTool } from '@/lib/tools';
+import { getXeroOrganisationTool, getXeroContactsTool, getXeroInvoicesTool, getXeroAccountsTool, getXeroItemsTool, getXeroBankTransactionsTool, getXeroProfitAndLossTool, getXeroBalanceSheetTool, getXeroCreditNotesTool, getXeroTaxRatesTool, getXeroPaymentsTool, getXeroTrialBalanceTool, getXeroPayrollEmployeesTool, getXeroAgedPayablesTool, getXeroLeaveTypesTool } from '@/lib/tools';
 import { z } from 'zod';
 
 // Allow streaming responses up to 30 seconds
@@ -53,6 +53,13 @@ You have access to Xero accounting tools to retrieve financial data:
 - **getXeroBankTransactions**: Get bank transactions and transfers
 - **getXeroProfitAndLoss**: Get profit and loss report showing revenue, expenses, and net profit/loss
 - **getXeroBalanceSheet**: Get balance sheet report showing assets, liabilities, and equity at a specific date
+- **getXeroCreditNotes**: Get credit notes including customer refunds, supplier credits, and adjustments
+- **getXeroTaxRates**: Get tax rates including GST, VAT, sales tax, and other tax configurations
+- **getXeroPayments**: Get payments including customer payments, supplier payments, and account transfers
+- **getXeroTrialBalance**: Get trial balance report showing all account balances at a specific date
+- **getXeroPayrollEmployees**: Get New Zealand payroll employees including personal details and employment information
+- **getXeroAgedPayables**: Get aged payables by contact report showing outstanding supplier invoices grouped by age brackets
+- **getXeroLeaveTypes**: Get New Zealand payroll leave types including annual leave, sick leave, and other leave categories
 
 **Important Notes:**
 - These are read-only tools - you can only retrieve data, not create or modify
@@ -156,6 +163,13 @@ Today's date is ${new Date().toLocaleDateString()}.`;
       getXeroBankTransactions: getXeroBankTransactionsTool,
       getXeroProfitAndLoss: getXeroProfitAndLossTool,
       getXeroBalanceSheet: getXeroBalanceSheetTool,
+      getXeroCreditNotes: getXeroCreditNotesTool,
+      getXeroTaxRates: getXeroTaxRatesTool,
+      getXeroPayments: getXeroPaymentsTool,
+      getXeroTrialBalance: getXeroTrialBalanceTool,
+      getXeroPayrollEmployees: getXeroPayrollEmployeesTool,
+      getXeroAgedPayables: getXeroAgedPayablesTool,
+      getXeroLeaveTypes: getXeroLeaveTypesTool,
       addDashboardWidget: tool<{ title: string; type: 'line' | 'bar' | 'pie' | 'gauge' | 'number'; data?: unknown; w?: 1 | 2 | 3; h?: 1 | 2 | 3; chatId?: string }, any>({
         description: 'Add a dashboard widget to the right panel. Provide title, type, data, and optional size w/h in grid units (1-3). Types: line, bar, pie (charts), gauge (circular progress), number (single value display).',
         inputSchema: z.object({

@@ -3,7 +3,8 @@
 import { signIn } from 'next-auth/react';
 import { useState } from 'react';
 import Image from 'next/image';
-import logo from "/public/image.png"
+import logoWhite from "/public/logo_long_white.png";
+import logoBlack from "/public/logo_long_black.png";
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -14,16 +15,25 @@ export default function LoginPage() {
       <div className="w-full max-w-sm border border-gray-200 dark:border-white/10 rounded-xl p-6 sm:p-8">
         {/* Logo and Branding */}
         <div className="flex flex-col items-center mb-8">
-          <div className="relative w-16 h-16 mb-4">
+          <span className="inline-flex mb-4">
             <Image
-              src={logo}
-              alt="Autoparts Logo"
-              fill
-              className="object-contain"
+              src={logoBlack}
+              alt="Writeoff Logo"
+              height={28}
+              width={168}
+              className="h-7 w-auto object-contain block dark:hidden"
               priority
             />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-center mb-2">Autoparts Chat</h1>
+            <Image
+              src={logoWhite}
+              alt="Writeoff Logo"
+              height={28}
+              width={168}
+              className="h-7 w-auto object-contain hidden dark:block"
+              priority
+            />
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-center mb-2">AI Chat</h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 text-center">Sign in to continue</p>
         </div>
         <form
