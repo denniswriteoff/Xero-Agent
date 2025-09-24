@@ -60,30 +60,7 @@ export const getXeroOrganisationTool = tool({
 
       return {
         success: true,
-        organisation: {
-          name: organisation.name,
-          legalName: organisation.legalName,
-          paysTax: organisation.paysTax,
-          version: organisation.version,
-          organisationType: organisation.organisationType,
-          baseCurrency: organisation.baseCurrency,
-          countryCode: organisation.countryCode,
-          isDemoCompany: organisation.isDemoCompany,
-          organisationStatus: organisation.organisationStatus,
-          registrationNumber: organisation.registrationNumber,
-          taxNumber: organisation.taxNumber,
-          financialYearEndDay: organisation.financialYearEndDay,
-          financialYearEndMonth: organisation.financialYearEndMonth,
-          salesTaxBasis: organisation.salesTaxBasis,
-          salesTaxPeriod: organisation.salesTaxPeriod,
-          defaultSalesTax: organisation.defaultSalesTax,
-          defaultPurchasesTax: organisation.defaultPurchasesTax,
-          createdDateUTC: organisation.createdDateUTC,
-          timezone: organisation.timezone,
-          organisationEntityType: organisation.organisationEntityType,
-          shortCode: organisation.shortCode,
-          lineOfBusiness: organisation.lineOfBusiness
-        }
+        organisation: organisation
       };
     } catch (error) {
       return {
@@ -97,7 +74,7 @@ export const getXeroOrganisationTool = tool({
 export const getXeroContactsTool = tool({
   description: "Get contacts from Xero including customers, suppliers, and other business contacts. Use filters to get specific types of contacts.",
   inputSchema: z.object({
-    page: z.number().optional().describe("Page number for pagination (default: 1)"),
+    page: z.number().optional().describe("Page number for pagination (default: 1), page size is 20"),
     where: z.string().optional().describe("Filter criteria (e.g., 'IsCustomer==true' or 'IsSupplier==true')"),
     order: z.string().optional().describe("Sort order (e.g., 'Name ASC' or 'UpdatedDateUTC DESC')")
   }),
@@ -151,36 +128,10 @@ export const getXeroContactsTool = tool({
         };
       }
 
-      const contacts = contactsResponse.contacts.slice(0, 20).map((contact: any) => ({
-        contactID: contact.contactID,
-        name: contact.name,
-        firstName: contact.firstName,
-        lastName: contact.lastName,
-        emailAddress: contact.emailAddress,
-        contactStatus: contact.contactStatus,
-        accountNumber: contact.accountNumber,
-        isSupplier: contact.isSupplier,
-        isCustomer: contact.isCustomer,
-        defaultCurrency: contact.defaultCurrency,
-        updatedDateUTC: contact.updatedDateUTC,
-        phones: contact.phones?.map((phone: any) => ({
-          phoneType: phone.phoneType,
-          phoneNumber: phone.phoneNumber
-        })),
-        addresses: contact.addresses?.map((address: any) => ({
-          addressType: address.addressType,
-          addressLine1: address.addressLine1,
-          city: address.city,
-          region: address.region,
-          postalCode: address.postalCode,
-          country: address.country
-        }))
-      }));
+      const contacts = contactsResponse.contacts;
 
       return {
         success: true,
-        totalContacts: contactsResponse.contacts.length,
-        contactsShown: contacts.length,
         contacts
       };
     } catch (error) {
@@ -195,7 +146,7 @@ export const getXeroContactsTool = tool({
 export const getXeroInvoicesTool = tool({
   description: "Get invoices from Xero including sales invoices, purchase bills, and credit notes. Use filters to get specific types or statuses.",
   inputSchema: z.object({
-    page: z.number().optional().describe("Page number for pagination (default: 1)"),
+    page: z.number().optional().describe("Page number for pagination (default: 1), page size is 20"),
     where: z.string().optional().describe("Filter criteria (e.g., 'Type=\"ACCREC\"' for sales invoices or 'Status=\"AUTHORISED\"')"),
     order: z.string().optional().describe("Sort order (e.g., 'InvoiceNumber ASC' or 'Date DESC')"),
     statuses: z.array(z.string()).optional().describe("Filter by status (e.g., ['AUTHORISED', 'PAID'])")
@@ -250,43 +201,10 @@ export const getXeroInvoicesTool = tool({
         };
       }
 
-      const invoices = invoicesResponse.invoices.slice(0, 20).map((invoice: any) => ({
-        invoiceID: invoice.invoiceID,
-        invoiceNumber: invoice.invoiceNumber,
-        type: invoice.type,
-        status: invoice.status,
-        lineAmountTypes: invoice.lineAmountTypes,
-        date: invoice.date,
-        dueDate: invoice.dueDate,
-        branding: invoice.branding,
-        currencyCode: invoice.currencyCode,
-        currencyRate: invoice.currencyRate,
-        subTotal: invoice.subTotal,
-        totalTax: invoice.totalTax,
-        total: invoice.total,
-        totalDiscount: invoice.totalDiscount,
-        amountDue: invoice.amountDue,
-        amountPaid: invoice.amountPaid,
-        amountCredited: invoice.amountCredited,
-        updatedDateUTC: invoice.updatedDateUTC,
-        contact: invoice.contact ? {
-          contactID: invoice.contact.contactID,
-          name: invoice.contact.name
-        } : undefined,
-        lineItems: invoice.lineItems?.slice(0, 5).map((line: any) => ({
-          description: line.description,
-          quantity: line.quantity,
-          unitAmount: line.unitAmount,
-          lineAmount: line.lineAmount,
-          taxAmount: line.taxAmount,
-          discountRate: line.discountRate
-        }))
-      }));
+      const invoices = invoicesResponse.invoices
 
       return {
         success: true,
-        totalInvoices: invoicesResponse.invoices.length,
-        invoicesShown: invoices.length,
         invoices
       };
     } catch (error) {
@@ -354,29 +272,10 @@ export const getXeroAccountsTool = tool({
         };
       }
 
-      const accounts = accountsResponse.accounts.slice(0, 50).map((account: any) => ({
-        accountID: account.accountID,
-        code: account.code,
-        name: account.name,
-        type: account.type,
-        bankAccountType: account.bankAccountType,
-        description: account.description,
-        taxType: account.taxType,
-        enablePaymentsToAccount: account.enablePaymentsToAccount,
-        showInExpenseClaims: account.showInExpenseClaims,
-        class: account.class,
-        status: account.status,
-        systemAccount: account.systemAccount,
-        reportingCode: account.reportingCode,
-        reportingCodeName: account.reportingCodeName,
-        hasAttachments: account.hasAttachments,
-        updatedDateUTC: account.updatedDateUTC
-      }));
+      const accounts = accountsResponse.accounts;
 
       return {
         success: true,
-        totalAccounts: accountsResponse.accounts.length,
-        accountsShown: accounts.length,
         accounts
       };
     } catch (error) {
@@ -445,34 +344,10 @@ export const getXeroItemsTool = tool({
         };
       }
 
-      const items = itemsResponse.items.slice(0, 20).map((item: any) => ({
-        itemID: item.itemID,
-        code: item.code,
-        name: item.name,
-        description: item.description,
-        purchaseDescription: item.purchaseDescription,
-        isTrackedAsInventory: item.isTrackedAsInventory,
-        isSold: item.isSold,
-        isPurchased: item.isPurchased,
-        totalCostPool: item.totalCostPool,
-        quantityOnHand: item.quantityOnHand,
-        updatedDateUTC: item.updatedDateUTC,
-        salesDetails: item.salesDetails ? {
-          unitPrice: item.salesDetails.unitPrice,
-          accountCode: item.salesDetails.accountCode,
-          taxType: item.salesDetails.taxType
-        } : undefined,
-        purchaseDetails: item.purchaseDetails ? {
-          unitPrice: item.purchaseDetails.unitPrice,
-          accountCode: item.purchaseDetails.accountCode,
-          taxType: item.purchaseDetails.taxType
-        } : undefined
-      }));
+      const items = itemsResponse.items;
 
       return {
         success: true,
-        totalItems: itemsResponse.items.length,
-        itemsShown: items.length,
         items
       };
     } catch (error) {
@@ -487,7 +362,7 @@ export const getXeroItemsTool = tool({
 export const getXeroBankTransactionsTool = tool({
   description: "Get bank transactions from Xero including bank account transactions, deposits, withdrawals, and transfers.",
   inputSchema: z.object({
-    page: z.number().optional().describe("Page number for pagination (default: 1)"),
+    page: z.number().optional().describe("Page number for pagination (default: 1), page size is 20"),
     where: z.string().optional().describe("Filter criteria (e.g., 'Type=\"SPEND\"' or 'BankAccount.Code=\"090\"')"),
     order: z.string().optional().describe("Sort order (e.g., 'Date DESC' or 'UpdatedDateUTC DESC')")
   }),
@@ -541,41 +416,10 @@ export const getXeroBankTransactionsTool = tool({
         };
       }
 
-      const transactions = transactionsResponse.bankTransactions.slice(0, 20).map((transaction: any) => ({
-        bankTransactionID: transaction.bankTransactionID,
-        type: transaction.type,
-        status: transaction.status,
-        date: transaction.date,
-        reference: transaction.reference,
-        currencyCode: transaction.currencyCode,
-        currencyRate: transaction.currencyRate,
-        subTotal: transaction.subTotal,
-        totalTax: transaction.totalTax,
-        total: transaction.total,
-        updatedDateUTC: transaction.updatedDateUTC,
-        bankAccount: transaction.bankAccount ? {
-          accountID: transaction.bankAccount.accountID,
-          code: transaction.bankAccount.code,
-          name: transaction.bankAccount.name
-        } : undefined,
-        contact: transaction.contact ? {
-          contactID: transaction.contact.contactID,
-          name: transaction.contact.name
-        } : undefined,
-        lineItems: transaction.lineItems?.slice(0, 3).map((line: any) => ({
-          description: line.description,
-          quantity: line.quantity,
-          unitAmount: line.unitAmount,
-          lineAmount: line.lineAmount,
-          taxAmount: line.taxAmount,
-          accountCode: line.accountCode
-        }))
-      }));
+      const transactions = transactionsResponse.bankTransactions;
 
       return {
         success: true,
-        totalTransactions: transactionsResponse.bankTransactions.length,
-        transactionsShown: transactions.length,
         transactions
       };
     } catch (error) {
@@ -740,11 +584,10 @@ export const getXeroCreditNotesTool = tool({
   inputSchema: z.object({
     where: z.string().optional().describe("Filter criteria (e.g., 'Status=\"AUTHORISED\"', 'Contact.Name=\"ABC Company\"')"),
     order: z.string().optional().describe("Sort order (e.g., 'Date ASC', 'CreditNoteNumber DESC')"),
-    page: z.number().optional().describe("Page number for pagination (starts at 1)"),
-    pageSize: z.number().optional().describe("Number of results per page (max 100, default 20)"),
+    page: z.number().optional().describe("Page number for pagination (starts at 1), page size is 20"),
     unitdp: z.number().optional().describe("Unit decimal places for amounts (0-4)")
   }),
-  execute: async ({ where, order, page, pageSize, unitdp }) => {
+  execute: async ({ where, order, page, unitdp }) => {
     try {
       // Get the current user ID from session
       const { getServerSession } = await import('next-auth');
@@ -788,7 +631,6 @@ export const getXeroCreditNotesTool = tool({
         where,
         order,
         page,
-        pageSize,
         unitdp
       });
       
@@ -875,11 +717,10 @@ export const getXeroPaymentsTool = tool({
   inputSchema: z.object({
     where: z.string().optional().describe("Filter criteria (e.g., 'Status=\"AUTHORISED\"', 'Contact.Name=\"ABC Company\"')"),
     order: z.string().optional().describe("Sort order (e.g., 'Date ASC', 'Amount DESC')"),
-    page: z.number().optional().describe("Page number for pagination (starts at 1)"),
-    pageSize: z.number().optional().describe("Number of results per page (max 100, default 20)"),
+    page: z.number().optional().describe("Page number for pagination (starts at 1), page size is 20"),
     ifModifiedSince: z.string().optional().describe("Only return payments modified since this date (ISO format)")
   }),
-  execute: async ({ where, order, page, pageSize, ifModifiedSince }) => {
+  execute: async ({ where, order, page, ifModifiedSince }) => {
     try {
       // Get the current user ID from session
       const { getServerSession } = await import('next-auth');
@@ -923,7 +764,6 @@ export const getXeroPaymentsTool = tool({
         where,
         order,
         page,
-        pageSize,
         ifModifiedSince: ifModifiedSince ? new Date(ifModifiedSince) : undefined
       });
       

@@ -94,7 +94,8 @@ export async function getContacts(userId: string, tenantId: string, options?: {
       options?.page,
       undefined, // includeArchived
       undefined, // summaryOnly
-      undefined  // searchTerm
+      undefined,  // searchTerm,
+      20
     );
     return response.body;
   } catch (error) {
@@ -131,7 +132,8 @@ export async function getInvoices(userId: string, tenantId: string, options?: {
       undefined, // includeArchived
       undefined, // createdByMyApp
       undefined, // unitdp
-      undefined  // summaryOnly
+      undefined,  // summaryOnly,
+      20
     );
     return response.body;
   } catch (error) {
@@ -254,8 +256,8 @@ export async function getBankTransactions(userId: string, tenantId: string, opti
       options?.where,
       options?.order,
       options?.page,
-      undefined, // unitdp
-      undefined  // summaryOnly
+      undefined, 
+      20  // page size
     );
     return response.body;
   } catch (error) {
@@ -366,7 +368,6 @@ export async function getCreditNotes(userId: string, tenantId: string, options?:
   order?: string;
   page?: number;
   unitdp?: number;
-  pageSize?: number;
 }) {
   const xero = await getXeroApiClient(userId, tenantId);
   if (!xero) {
@@ -381,7 +382,7 @@ export async function getCreditNotes(userId: string, tenantId: string, options?:
       options?.order,
       options?.page,
       options?.unitdp,
-      options?.pageSize
+     20
     );
     console.log('Credit notes response');
     console.log(response.body);
@@ -421,7 +422,6 @@ export async function getPayments(userId: string, tenantId: string, options?: {
   where?: string;
   order?: string;
   page?: number;
-  pageSize?: number;
 }) {
   const xero = await getXeroApiClient(userId, tenantId);
   if (!xero) {
@@ -434,7 +434,7 @@ export async function getPayments(userId: string, tenantId: string, options?: {
       options?.where,
       options?.order,
       options?.page,
-      options?.pageSize
+      20
     );
     console.log('Payments response');
     console.log(response.body);
