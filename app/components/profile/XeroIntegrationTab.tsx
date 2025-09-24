@@ -174,13 +174,6 @@ export default function XeroIntegrationTab() {
                   {status.totalConnections} {status.totalConnections === 1 ? 'organization' : 'organizations'} connected
                 </p>
               </div>
-              <button
-                onClick={handleConnect}
-                disabled={actionLoading === 'connect'}
-                className="px-4 py-2 bg-white dark:bg-[#2A2D31] text-black dark:text-white border border-gray-200 dark:border-[#3A3D41] rounded-md hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium transition-opacity shadow-sm"
-              >
-                Add Organization
-              </button>
             </div>
 
             <div className="space-y-3">

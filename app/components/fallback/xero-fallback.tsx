@@ -89,19 +89,19 @@ export function XeroResultPart({ output, toolName }: ResultPartProps) {
       resultCount = 1;
       resultText = 'organization details';
     } else if (toolName === 'getXeroContacts') {
-      resultCount = parsedResult.contactsShown || 0;
+      resultCount = parsedResult.contacts.length || 0;
       resultText = `contact${resultCount !== 1 ? 's' : ''}`;
     } else if (toolName === 'getXeroInvoices') {
-      resultCount = parsedResult.invoicesShown || 0;
+      resultCount = parsedResult.invoices.length || 0;
       resultText = `invoice${resultCount !== 1 ? 's' : ''}`;
     } else if (toolName === 'getXeroAccounts') {
-      resultCount = parsedResult.accountsShown || 0;
+      resultCount = parsedResult.accounts.length || 0;
       resultText = `account${resultCount !== 1 ? 's' : ''}`;
     } else if (toolName === 'getXeroItems') {
-      resultCount = parsedResult.itemsShown || 0;
+      resultCount = parsedResult.items.length || 0;
       resultText = `item${resultCount !== 1 ? 's' : ''}`;
     } else if (toolName === 'getXeroBankTransactions') {
-      resultCount = parsedResult.transactionsShown || 0;
+      resultCount = parsedResult.transactions.length || 0;
       resultText = `transaction${resultCount !== 1 ? 's' : ''}`;
     } else if (toolName === 'getXeroProfitAndLoss') {
       resultCount = 1;
