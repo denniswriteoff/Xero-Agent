@@ -146,7 +146,7 @@ Today's date is ${new Date().toLocaleDateString()}.`;
 
 
   const result = streamText({
-    model: anthropic.languageModel('claude-sonnet-4-20250514'),
+    model: anthropic.languageModel('claude-sonnet-4-5-20250929'),
     messages: convertToModelMessages(messages),
     system: systemPrompt,
     providerOptions: {
